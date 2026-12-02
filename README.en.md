@@ -110,7 +110,7 @@ For maintenance conventions and details, see `docs/repo_layout.md`.
 
 ## Skills List and Usage
 
-This repository currently includes **179 skills**, grouped as follows.
+This repository currently includes **180 skills**, grouped as follows.
 
 ### Core Data Analysis Skills
 
