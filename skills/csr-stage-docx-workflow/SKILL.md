@@ -1,8 +1,13 @@
 ---
 name: csr-stage-docx-workflow
 description: Generates a phase/stage clinical study report (阶段性小结/CSR) as a Word .docx by strictly following a reference “shell” docx chapter structure and auto-filling key tables from PDF TLFs. Use when the user asks to “严格按照某docx章节结构重写/生成阶段性小结/重新生成CSR/导出docx”，especially on Windows with Chinese filenames (8.3 short names), and when sources include safety/immunogenicity/baseline PDFs.
+license: MIT
+compatibility: "Requires Python 3.10+ with python-docx, pymupdf and markitdown."
+allowed-tools: Read Write Edit Bash
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
+  skill-author: "Scientific Skills for Clinical Trial Contributors"
+  last-reviewed: "2026-12-02"
 ---
 # CSR 阶段性小结（Shell结构 + PDF自动填数）工作流
 
@@ -27,7 +32,7 @@ metadata:
 
 输出位置：
 
-- `docs/CSR_ICH-E3_YDSWX_TVAX-006-002-II_阶段性_YYYY-MM-DD.docx`
+- `docs/CSR_ICH-E3_{Sponsor}_{ProjectCode}-II_阶段性_YYYY-MM-DD.docx`
 
 ## 工作流清单（严格按顺序）
 
@@ -38,17 +43,17 @@ metadata:
 示例：
 
 ```bat
-cmd /c "dir /x E:\Cursor Project\Scientific-Skills-for-Clinical_Trial\review_materials"
+cmd /c "dir /x <REPO_ROOT>\review_materials"
 ```
 
-找到类似 `YDSWX~1.DOC` 的短名后，用它作为稳定路径输入。
+找到类似 `SHELL~1.DOC` 的短名后，用它作为稳定路径输入。
 
 ### 2) 抽取“章节结构树”（用于强约束输出结构）
 
 将参照 shell docx 转为文本（Markdown）以便解析目录/标题层级：
 
 ```bash
-python -m markitdown "E:\...\review_materials\YDSWX~1.DOC" -o "E:\...\review_materials\_converted\shell.md"
+python -m markitdown "<REPO_ROOT>\review_materials\SHELL~1.DOC" -o "<REPO_ROOT>\review_materials\_converted\shell.md"
 ```
 
 抽取要点：

@@ -1,0 +1,13 @@
+---
+description: Conversation-driven self-evolving harness with Tier-1 zero-conflict and self-check gates
+alwaysApply: true
+---
+
+# Self-Evolving Harness & Dual-Gate Memory Loop
+
+1. **Tier-1 Immutable Priority**: `AGENTS.md` (§1–§13), `.cursor/rules/*.mdc`, and global user rules are strictly read-only Tier-1 constitutional memory. Never weaken, bypass, or overwrite them.
+2. **Pre-Delivery Recall**: Before generating deliverables (`docx`, `xlsx`, `pptx`, `pdf_ectd`, `code`, `clinical_writing`), read `docs/memory/learned_habits.md` (public Tier-2) and, if present locally, `docs/memory/personal_habits.local.md` (gitignored personal preferences).
+3. **Implicit Post-Correction Capture & Privacy Split**: Whenever the user points out a defect or delivery preference in a delivered artifact and the agent fixes it — even if the user does NOT explicitly ask to save memory — record the atomic habit or error pattern via:
+   `python scripts/pipeline/validate/harness_memory_loop.py record --kind <kind> --scope <scope> --visibility <auto|public|local> --title "..." --rule "..." --anti-pattern "..." --context "..."`
+   Use `--visibility local` for personal/internal habits so they compile only into gitignored `docs/memory/personal_habits.local.md` and never enter public GitHub commits.
+4. **Dual-Gate Enforcement**: Never write directly to `docs/memory/learned_habits.md` by hand. All promotions must pass `harness_memory_loop.py` Gate A (Tier-1 zero-conflict) and Gate B (deterministic self-check).

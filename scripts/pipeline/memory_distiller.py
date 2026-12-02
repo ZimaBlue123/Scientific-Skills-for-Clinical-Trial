@@ -2,6 +2,10 @@
 Memory Distiller (Inspired by vectorize-io/hindsight).
 Consolidates raw parsed text (Experiences) into structured markdown entities (Synthesized Entities).
 This prevents Agent context dilution when reading massive clinical trial protocols.
+
+Note: For conversation-driven self-evolving delivery habits, error patterns, and
+dual-gate (Tier-1 zero-conflict + self-check) promotion into `docs/memory/learned_habits.md`,
+use `scripts/pipeline/validate/harness_memory_loop.py`.
 """
 
 import glob

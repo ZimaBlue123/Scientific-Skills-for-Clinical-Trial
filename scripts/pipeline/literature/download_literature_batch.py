@@ -37,7 +37,7 @@ if not LOGGER.handlers:
     LOGGER.addHandler(_handler)
     LOGGER.setLevel(logging.INFO)
 
-USER_AGENT = "TVAX009-LitDownloader/1.0 (Clinical Trial Literature Review)"
+USER_AGENT = "ClinicalTrial-LitDownloader/1.0 (Clinical Trial Literature Review)"
 UNPAYWALL_EMAIL = "literature-review@example.com"
 DEFAULT_TIMEOUT = 30.0
 RATE_LIMIT_DELAY = 0.5  # seconds between API requests

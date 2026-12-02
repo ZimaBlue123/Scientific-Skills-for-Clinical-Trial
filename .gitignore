@@ -297,3 +297,12 @@ scripts/_*_log.txt
 scripts/_tools/ocr_*/
 scripts/_tools/_*_render/
 scripts/_tools/*.txt
+
+# ==========================================================
+# Local memory queues, personal habits & sheet scratch (never commit)
+# ==========================================================
+.sheet-materials/
+docs/memory/staging_queue.json
+docs/memory/audit_ledger.jsonl
+docs/memory/*.local.*
+docs/**/*.local.*

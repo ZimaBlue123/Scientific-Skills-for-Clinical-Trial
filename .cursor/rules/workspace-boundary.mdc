@@ -5,5 +5,5 @@ alwaysApply: true
 
 # Workspace Boundary Rule
 
-- All file operations (create, read, modify, delete) and command executions must occur strictly within this project repository directory (`e:/Cursor Project/2-Scientific-Skills-for-Clinical_Trial`).
+- All file operations (create, read, modify, delete) and command executions must occur strictly within this project repository root (`<REPO_ROOT>`).
 - Never touch, create, or alter files outside this workspace root.
