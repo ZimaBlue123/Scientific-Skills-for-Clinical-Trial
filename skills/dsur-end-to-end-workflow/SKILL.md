@@ -2,9 +2,12 @@
 name: dsur-end-to-end-workflow
 description: "End-to-end Development Safety Update Report (DSUR) workflow under ICH E2F and NMPA guidelines: Step 1 read-only completeness & discrepancy audit (requesting missing materials and surfacing data conflicts before any edit), Step 2 in-place Word optimization (2.5 cm margins, AutoFit Window tables, anti-orphan long-cell layout, TOC refresh, comment preservation), 5-module delivery split with bookmarked & Chinese-translated literature PDF bundle, sign-and-return cover letters, and eCTD PDF compliance validation. Use when the user asks to generate, update, audit, split, or package a DSUR."
 license: MIT
+compatibility: "Requires Python 3.10+ with python-docx, openpyxl, pymupdf, fonttools and Windows Word COM."
+allowed-tools: Read Write Edit Bash
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   skill-author: "Scientific Skills for Clinical Trial Contributors"
+  last-reviewed: "2026-12-02"
 ---
 
 # 研发期间安全性更新报告（DSUR）端到端标准化工作流
@@ -37,7 +40,7 @@ metadata:
   - `scripts/pipeline/export/docx_builder.py`：`enable_table_row_cant_split` 等 OOXML 排版工具
   - `scripts/pipeline/export/update_docx_toc_fields.py`：Word COM 目录域刷新
   - `scripts/_tools/preview_docx.py`：Word COM 渲染页图视觉核验
-  - `scripts/clinical-automation/18_PDF_eCTD_Converter/pdf_ectd_converter.py`：eCTD PDF 转换与审计报告生成
+  - `scripts/pipeline/convert/pdf_ectd_converter.py`：eCTD PDF 深度合规转换（Catalog/Page/Xref XSS 剥离与二进制复扫、未嵌入字体检测、`qpdf` 线性化接管及审计报告生成）
 
 ---
 
@@ -126,14 +129,16 @@ metadata:
 ### 2.5 PDF eCTD 合规转换
 
 1. 所有附录与区域附录 `.docx` 经 Word COM 以 `CreateBookmarks=1`（按标题层级生成章节书签）导出 PDF。
-2. 对全部交付 PDF 运行：
+2. 对全部交付 PDF（含附录 7 外部文献合辑）运行新版生产级转换器：
    ```bash
-   python scripts/clinical-automation/18_PDF_eCTD_Converter/pdf_ectd_converter.py \
+   python scripts/pipeline/convert/pdf_ectd_converter.py \
      --input "<预定稿目录>" --output "<暂存目录>" \
      --report "<预定稿目录>/eCTD合规审计报告.xlsx" \
      --keep-name --overwrite --no-delete-input --subset-fonts --linearize
    ```
-3. 将转换后 PDF 回写覆盖至预定稿对应子目录（原导出 PDF 保留在 `_extract/` 备份中），再执行 `--validate-only` 全量复检，确认 `structure_warnings=0` 且每份 PDF 书签完整。
+   - 多级文献/章节书签将自动规范化为带缩进的一级 `GoTo + zoom=0` 书签（满足 eCTD `6.5 / 6.8`）；
+   - 含纯图片签章扫描页的 PDF（如附录 1 签章版 IB）需在合并前完成 OCR，避免触发 `6.25` 无可搜索文本预警。
+3. 将转换后 PDF 回写覆盖至预定稿对应子目录（原导出 PDF 保留在 `_extract/` 备份中），再执行 `--validate-only` 全量复检，确认 `structure_warnings=0`、`输出XSS复扫通过=True`、`未嵌入字体数=0` 且每份 PDF 书签完整。
 
 ---
 
@@ -146,5 +151,5 @@ metadata:
 ## Post-execution Validation
 
 1. **Word 校验**：检查全部 `.docx` 页边距均为 `2.5 cm`（`1417 twips`）、无残留修订标记、无旧项目/CRO 残留词、批注数量与归属切片完全一致；`需签章后返回\` 3 份文件通过 `docx_clean_validator.py`（`✅ CLEAN`）。
-2. **PDF eCTD 校验**：`pdf_ectd_converter.py --validate-only` 全部通过（`structure_warnings=0`），`pymupdf` 核验每份 PDF 均含有效章节/文献书签，交付 `eCTD合规审计报告.xlsx`。
+2. **PDF eCTD 校验**：`scripts/pipeline/convert/pdf_ectd_converter.py --validate-only` 全部通过（`structure_warnings=0`），`eCTD合规审计报告.xlsx` 中 `输出XSS复扫通过=True` 且核查 `未嵌入字体数`（应为 `0`），`pymupdf` 核验每份 PDF 均含有效章节/文献书签。
 3. **视觉抽检（Visual QA）**：调用 `scripts/_tools/preview_docx.py` 抽检封面、目录、表 2 跨页表头、附录 2、附录 7 汇总表、文献中文翻译页及递交信渲染图，确认无孤标题页、无空表头页、无溢出或乱码后清理临时预览目录与脚本。
