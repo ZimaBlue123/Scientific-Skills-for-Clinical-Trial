@@ -30,7 +30,16 @@ import os
 import sys
 from pathlib import Path
 
-SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", ".workbuddy"}
+SKIP_DIRS = {
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "node_modules",
+    ".workbuddy",
+    "_extract",
+    "clinical-automation",
+}
 
 # 第三方库的 .open() 不是文件文本读写，须排除，否则大量误报
 # （Image.open / fitz.open / pdfplumber.open / io.BytesIO 等）
@@ -88,11 +97,11 @@ def mode_of(call: ast.Call) -> str | None:
     # 位置参数里找 mode 字面量：
     #   open(path, "w")     -> args[1]
     #   Path(path).open("w")-> args[0]
-    for idx in (1, 0):
-        if len(call.args) > idx and isinstance(call.args[idx], ast.Constant):
-            v = call.args[idx].value
-            if isinstance(v, str) and v in {"r", "w", "a", "x", "rb", "wb"}:
-                return v
+    arg_idx = 1 if is_builtin_open(call) else 0
+    if len(call.args) > arg_idx and isinstance(call.args[arg_idx], ast.Constant):
+        v = call.args[arg_idx].value
+        if isinstance(v, str) and v and set(v) <= set("rwaxbt+U"):
+            return v
     return "r"
 
 

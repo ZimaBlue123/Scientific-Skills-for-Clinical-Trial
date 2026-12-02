@@ -60,6 +60,7 @@ Legend: **CLI** = `Yes` (runnable, `__main__` guard) / `Lib` (import only); **CL
 | `pipeline/validate` | [`pptx_overflow_checker.py`](pipeline/validate/pptx_overflow_checker.py) | Yes | `pptx`, `--max-bottom` | `TableReport`, `check_pptx_overflow` | PPTX table layout QA via PowerPoint COM (Windows only). |
 | `pipeline/validate` | [`pptx_slop_detector.py`](pipeline/validate/pptx_slop_detector.py) | Yes | `pptx`, `--json`, `--strict` | `SlopFinding`, `scan_pptx_slop`, `summarize_slop` | Deterministic anti-AI-slop visual & layout linter for PowerPoint (.pptx) decks. |
 | `pipeline/validate` | [`pptx_validator.py`](pipeline/validate/pptx_validator.py) | Lib | — | `check_overflow`, `find_overflow_slides` | PPTX validation utilities. |
+| `pipeline/validate` | [`xlsx_integrity_validator.py`](pipeline/validate/xlsx_integrity_validator.py) | Yes | `target`, `--recalc-com`, `--json` | `XlsxIssue`, `XlsxIntegrityResult`, `ERROR_TOKENS`, `check_xlsx_integrity` | Excel (.xlsx) integrity validator. |
 
 ## 2. Repository Governance & Automation Tools (`scripts/_tools/`)
 

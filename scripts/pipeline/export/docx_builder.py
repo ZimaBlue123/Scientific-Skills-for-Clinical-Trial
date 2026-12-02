@@ -6,7 +6,7 @@ import copy
 import logging
 import re
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -215,6 +215,148 @@ def enable_table_row_cant_split(table) -> int:
     return updated
 
 
+def configure_a4_section(section, margin_cm: float = 2.5) -> None:
+    """Configure a DOCX section to A4 (21.0 x 29.7 cm) with uniform margins."""
+    from docx.shared import Cm
+
+    section.page_width = Cm(21.0)
+    section.page_height = Cm(29.7)
+    margin = Cm(margin_cm)
+    section.top_margin = margin
+    section.bottom_margin = margin
+    section.left_margin = margin
+    section.right_margin = margin
+
+
+def enable_table_header_repeat(table, header_rows: int = 1) -> int:
+    """Add ``w:tblHeader`` to the first ``header_rows`` rows; return rows updated."""
+    from docx.oxml.ns import qn
+
+    updated = 0
+    for tr in table._tbl.findall(qn("w:tr"))[: max(0, header_rows)]:
+        tr_pr = tr.find(qn("w:trPr"))
+        if tr_pr is None:
+            tr_pr = tr.makeelement(qn("w:trPr"), {})
+            tr.insert(0, tr_pr)
+        if tr_pr.find(qn("w:tblHeader")) is None:
+            tr_pr.insert(0, tr_pr.makeelement(qn("w:tblHeader"), {}))
+            updated += 1
+    return updated
+
+
+def configure_table_autofit_window(
+    table,
+    col_pcts: Sequence[int],
+    printable_dxa: int = 9071,
+    fixed_layout: bool = False,
+) -> None:
+    """Configure a table to 100% printable window width (5000 pct) with aligned tblGrid."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    if sum(col_pcts) != 5000:
+        raise ValueError(f"col_pcts must sum to 5000 (100% pct), got {sum(col_pcts)}")
+
+    tbl = table._tbl
+    tbl_pr = tbl.tblPr
+    if tbl_pr is None:
+        tbl_pr = OxmlElement("w:tblPr")
+        tbl.insert(0, tbl_pr)
+
+    for tag in ("w:tblW", "w:tblInd", "w:tblLayout"):
+        for existing in tbl_pr.findall(qn(tag)):
+            tbl_pr.remove(existing)
+
+    tbl_w = OxmlElement("w:tblW")
+    tbl_w.set(qn("w:w"), "5000")
+    tbl_w.set(qn("w:type"), "pct")
+    tbl_pr.append(tbl_w)
+
+    tbl_ind = OxmlElement("w:tblInd")
+    tbl_ind.set(qn("w:w"), "0")
+    tbl_ind.set(qn("w:type"), "dxa")
+    tbl_pr.append(tbl_ind)
+
+    tbl_layout = OxmlElement("w:tblLayout")
+    tbl_layout.set(qn("w:type"), "fixed" if fixed_layout else "autofit")
+    tbl_pr.append(tbl_layout)
+
+    old_grid = tbl.find(qn("w:tblGrid"))
+    if old_grid is not None:
+        tbl.remove(old_grid)
+    new_grid = OxmlElement("w:tblGrid")
+    col_dxa = [round(printable_dxa * pct / 5000) for pct in col_pcts]
+    if col_dxa:
+        col_dxa[-1] += printable_dxa - sum(col_dxa)
+    for w_dxa in col_dxa:
+        grid_col = OxmlElement("w:gridCol")
+        grid_col.set(qn("w:w"), str(w_dxa))
+        new_grid.append(grid_col)
+    tbl_pr.addnext(new_grid)
+
+    for tr in tbl.findall(qn("w:tr")):
+        tcs = tr.findall(qn("w:tc"))
+        if len(tcs) != len(col_pcts):
+            continue
+        for tc, pct in zip(tcs, col_pcts, strict=True):
+            tc_pr = tc.find(qn("w:tcPr"))
+            if tc_pr is None:
+                tc_pr = OxmlElement("w:tcPr")
+                tc.insert(0, tc_pr)
+            for existing in tc_pr.findall(qn("w:tcW")):
+                tc_pr.remove(existing)
+            tc_w = OxmlElement("w:tcW")
+            tc_w.set(qn("w:w"), str(pct))
+            tc_w.set(qn("w:type"), "pct")
+            tc_pr.append(tc_w)
+
+
+def add_hyperlink(
+    paragraph,
+    url: str,
+    text: str,
+    color_hex: str = "0000FF",
+    underline: bool = True,
+):
+    """Append an external OOXML ``<w:hyperlink>`` to ``paragraph`` and return it."""
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    part = paragraph.part
+    r_id = part.relate_to(url, RT.HYPERLINK, is_external=True)
+
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+
+    new_run = OxmlElement("w:r")
+    r_pr = OxmlElement("w:rPr")
+
+    r_fonts = OxmlElement("w:rFonts")
+    r_fonts.set(qn("w:ascii"), _ASCII_FONT)
+    r_fonts.set(qn("w:hAnsi"), _ASCII_FONT)
+    r_fonts.set(qn("w:eastAsia"), _EAST_ASIA_FONT)
+    r_fonts.set(qn("w:cs"), _ASCII_FONT)
+    r_pr.append(r_fonts)
+
+    clr = OxmlElement("w:color")
+    clr.set(qn("w:val"), color_hex.lstrip("#").upper())
+    r_pr.append(clr)
+
+    if underline:
+        u = OxmlElement("w:u")
+        u.set(qn("w:val"), "single")
+        r_pr.append(u)
+
+    new_run.append(r_pr)
+    t = OxmlElement("w:t")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+    return hyperlink
+
+
 __all__ = [
     "create_clinical_docx",
     "apply_cn_en_fonts",
@@ -222,4 +364,8 @@ __all__ = [
     "set_para_text_preserving_rpr",
     "set_cell_single_text",
     "enable_table_row_cant_split",
+    "configure_a4_section",
+    "enable_table_header_repeat",
+    "configure_table_autofit_window",
+    "add_hyperlink",
 ]

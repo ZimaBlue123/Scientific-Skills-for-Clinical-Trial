@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-check_docx_clean_version.py
+docx_clean_validator.py
 Check Word (.docx) files for "clean version" compliance.
 
 Flags:
   (a) Red font colour
-  (b) Blue font colour (hyperlinks excluded)
+  (b) Blue font colour (hyperlinks and cross-reference fields excluded)
   (c) Yellow highlight background
   (d) Comments / annotations
 
 Usage:
-    python scripts/check_docx_clean_version.py <folder_or_file> [--json]
+    python scripts/pipeline/validate/docx_clean_validator.py <folder_or_file> [--json]
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -133,12 +134,58 @@ def _get_run_highlight(run) -> str | None:
     return hl_el.get(qn("w:val"))
 
 
+_CROSSREF_FIELD_RE = re.compile(r"\b(REF|PAGEREF|NOTEREF|HYPERLINK)\b", re.IGNORECASE)
+
+
 def _run_is_in_hyperlink(run) -> bool:
     parent = run._element.getparent()
     while parent is not None:
         if parent.tag == qn("w:hyperlink"):
             return True
         parent = parent.getparent()
+    return False
+
+
+def _run_is_in_crossref_field(run) -> bool:
+    """Return True if ``run`` is inside a Word cross-reference or hyperlink field."""
+    r_el = run._element
+    parent = r_el.getparent()
+    while parent is not None:
+        if parent.tag == qn("w:fldSimple"):
+            instr = parent.get(qn("w:instr")) or ""
+            if _CROSSREF_FIELD_RE.search(instr):
+                return True
+        if parent.tag == qn("w:p"):
+            break
+        parent = parent.getparent()
+
+    if parent is None or parent.tag != qn("w:p"):
+        return False
+
+    # Walk paragraph children in document order to track complex field nesting.
+    stack: list[dict[str, object]] = []
+    for elem in parent.iter():
+        tag = elem.tag
+        if tag == qn("w:fldChar"):
+            ftype = elem.get(qn("w:fldCharType"))
+            if ftype == "begin":
+                stack.append({"instr": [], "in_result": False})
+            elif ftype == "separate" and stack:
+                stack[-1]["in_result"] = True
+            elif ftype == "end" and stack:
+                stack.pop()
+        elif tag == qn("w:instrText") and stack:
+            if not stack[-1]["in_result"] and elem.text:
+                instr_parts = stack[-1]["instr"]
+                assert isinstance(instr_parts, list)
+                instr_parts.append(elem.text)
+        elif elem is r_el and stack:
+            for frame in reversed(stack):
+                if frame["in_result"]:
+                    instr_parts = frame["instr"]
+                    assert isinstance(instr_parts, list)
+                    if _CROSSREF_FIELD_RE.search("".join(instr_parts)):
+                        return True
     return False
 
 
@@ -170,7 +217,11 @@ def _check_runs_in_paragraphs(paragraphs, loc_prefix, result):
             if colour and _is_colour_close(colour, RED_RGBS):
                 result.issues.append(Issue("red_font", loc, snippet))
 
-            if colour and _is_colour_close(colour, BLUE_RGBS) and not _run_is_in_hyperlink(run):
+            if (
+                colour
+                and _is_colour_close(colour, BLUE_RGBS)
+                and not (_run_is_in_hyperlink(run) or _run_is_in_crossref_field(run))
+            ):
                 result.issues.append(Issue("blue_font", loc, snippet))
 
             hl = _get_run_highlight(run)
