@@ -101,6 +101,9 @@ def normalize_cell(name, v):
     elif "设计" in name:
         s = re.sub(r"^随机、", "随机化、", s)
         s = re.sub(r"^非随机、", "非随机化、", s)
+    elif "终点" in name:
+        s = re.sub(r"(?m)^(\d+)\s*[、．.]\s*", r"\1.", s)
+        s = re.sub(r"([（(；;]\s*)(\d+)\s*[、．.]\s*", r"\1\2.", s)
     s = re.sub(r"CHO\s+细胞", "CHO细胞", s)     # catch-all cleanup
     return s, s != v
 
@@ -134,6 +137,10 @@ def write_sheet(ws, header_row, headers, rows):
                 cell.number_format = DATE_FMT
         ws.row_dimensions[tr].height = row["h"]
     last = header_row + len(rows)
+    if ws.max_row > last:
+        ws.delete_rows(last + 1, ws.max_row - last)
+    for stale_r in [k for k in list(ws.row_dimensions) if k > last]:
+        del ws.row_dimensions[stale_r]
     ws.auto_filter.ref = "A%d:%s%d" % (
         header_row, openpyxl.utils.get_column_letter(len(headers)), last)
 

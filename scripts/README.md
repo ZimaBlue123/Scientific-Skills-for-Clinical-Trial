@@ -22,6 +22,7 @@ scripts/
 │   ├── review/                     #   文档审查、交叉引用核查与包级比对 (diff)
 │   └── validate/                   #   AST / 编码 / 清洁版 / TOC / PPTX 校验
 ├── _tools/                         # 内部审计 / 索引生成 / 自检 / 维护脚本
+├── tasks/                          # 特定项目/单次具体任务专用定稿脚本归档（受 .gitignore 本地隔离，不入公开库）
 └── clinical-automation/            # 外部子项目（只读，勿修改）
 ```
 
@@ -46,7 +47,7 @@ scripts/
 | `transform/quantile_definitions.py` | 样本分位数定义库（精确复现 SAS PCTLDEF 1~5、Tukey hinges 与线性插值） | stdlib |
 | `convert/convert_doc_to_docx.py` | 旧版二进制 `.doc` 转 `.docx` | pywin32 |
 | `convert/convert_to_md.py` | 多格式 → Markdown 转换（支持段落/表格锚点编号） | markitdown, striprtf |
-| `export/docx_builder.py` | 程序化生成 Word 文档、A4 2.5 cm 页面配置 (`configure_a4_section`)、中英文字体规范化、OOXML 批注无损清除 (`strip_docx_comments`)、保格式段落/单元格文本替换 (`set_para_text_preserving_rpr`, `set_cell_single_text`)、表格窗口自适应与跨页表头/断行控制 (`configure_table_autofit_window`, `enable_table_header_repeat`, `enable_table_row_cant_split`) 及正蓝超链接 (`add_hyperlink`) | python-docx |
+| `export/docx_builder.py` | 程序化生成 Word 文档、A4 2.5 cm 页面配置 (`configure_a4_section`)、中英文字体规范化、OOXML 批注无损清除与条目化排版 (`strip_docx_comments`, `format_structured_comment_body`)、保格式段落/单元格文本替换 (`set_para_text_preserving_rpr`, `set_cell_single_text`)、表格窗口自适应与跨页表头/断行控制 (`configure_table_autofit_window`, `enable_table_header_repeat`, `enable_table_row_cant_split`)、书签与正蓝内/外超链接 (`add_bookmark`, `add_hyperlink`, `add_internal_hyperlink`) | python-docx |
 | `export/pptx_builder.py` | 程序化生成 PPT 文档与高亮批量移除 (`strip_pptx_highlights`) | python-pptx |
 | `export/update_docx_toc_fields.py` | 通过 Word COM 自动更新 `.docx` 目录域与页码 | pywin32 |
 | `review/audit_protocol_crossrefs.py` | 核查方案 `.docx` 内部章节号与图表交叉引用 | python-docx |
@@ -107,5 +108,5 @@ python scripts/_tools/audit_robustness_smells.py
 - Python ≥ 3.10，使用 `from __future__ import annotations`
 - 第三方依赖必须显式声明 import 错误提示
 - 不在仓库级产生可重建 artifacts（已通过 `.gitignore` 过滤）
-- 一次性特定批次脚本完成后，其通用算法沉淀进 `pipeline/`，不保留历史垃圾脚本
+- 任务完成后，将其中的通用算法沉淀进 `pipeline/`，特定项目/单次任务的最终定稿脚本归档至 `tasks/`，其余临时过渡脚本直接删除，保持 `scripts/` 根目录无散落 `.py` 文件
 - `clinical-automation/` 为外部子项目，保持只读，详见根 `AGENTS.md` §3.1

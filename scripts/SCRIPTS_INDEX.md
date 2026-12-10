@@ -156,6 +156,7 @@ Legend: **CLI** = `Yes` (runnable, `__main__` guard) / `Lib` (import only); **CL
 | [`document-skills-pdf`](../skills/document-skills-pdf/SKILL.md) | 8 |
 | [`document-skills-pptx`](../skills/document-skills-pptx/SKILL.md) | 4 |
 | [`drugbank-database`](../skills/drugbank-database/SKILL.md) | 1 |
+| [`english-speaking-lesson-docs`](../skills/english-speaking-lesson-docs/SKILL.md) | 1 |
 | [`ensembl-database`](../skills/ensembl-database/SKILL.md) | 1 |
 | [`etetoolkit`](../skills/etetoolkit/SKILL.md) | 2 |
 | [`experimental-design`](../skills/experimental-design/SKILL.md) | 2 |

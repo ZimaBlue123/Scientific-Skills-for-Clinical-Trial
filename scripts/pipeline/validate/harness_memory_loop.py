@@ -44,7 +44,16 @@ VALID_SCOPES = ("docx", "xlsx", "pptx", "pdf_ectd", "code", "clinical_writing", 
 VALID_VISIBILITIES = ("auto", "public", "local")
 PROMOTE_THRESHOLD = 0.70
 
-_PRIVATE_MARKERS = ("个人习惯", "我的习惯", "私人", "YDS" + "WX", "TV" + "AX-", "\u674e\u78ca")
+_PRIVATE_MARKERS = ("个人习惯", "我的习惯", "私人", "实名映射", "内部品种")
+_PRIVATE_TOKEN_SHA256 = frozenset(
+    {
+        "dc50af6151eded8c17cabf9863c0c2f83b89e5b96391b4dd615747133f23b83d",
+        "5e5ab783bcc50d6467103797eb52c8cd50dee1e5f644c1906f76f5869e27e089",
+        "ce4e2d2f189f80fd7482494f12ff9f13addcf5dda7b734875c2c1a56c4138c59",
+        "e2a7cb369443900199d0e5ffabe4bd2fe77255b7e49b574f56b68bccc7440b64",
+        "1b10ec6a13604d6b54df4889c25e11868e831a8b5a369d8622d7db92e5e54089",
+    }
+)
 
 logger = logging.getLogger("harness_memory_loop")
 
@@ -239,10 +248,17 @@ def _check_dynamic_tier1_polarity(text: str, repo_root: Path) -> list[str]:
     for tier1_path in _tier1_files(repo_root):
         lines = tier1_path.read_text(encoding="utf-8", errors="replace").splitlines()
         rel = tier1_path.name
+        in_section_14 = False
         for lineno, line in enumerate(lines, 1):
-            # AGENTS.md §14 描述本闭环机制自身，不作为历史条款冲突源
-            if tier1_path.name == "AGENTS.md" and line.startswith("## 14."):
-                break
+            # AGENTS.md §14 描述本闭环机制自身，不作为历史条款冲突源；§15-§16 仍受保护
+            if tier1_path.name == "AGENTS.md":
+                if line.startswith("## 14."):
+                    in_section_14 = True
+                    continue
+                if in_section_14 and line.startswith("## "):
+                    in_section_14 = False
+                if in_section_14:
+                    continue
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
@@ -282,10 +298,46 @@ def check_tier1_conflicts(item: dict[str, Any], repo_root: Path = REPO_ROOT) -> 
     return conflicts
 
 
-def _contains_private_markers(text: str) -> list[str]:
-    """检测文本中是否包含个人专属习惯或内部敏感项目标识。"""
+def _load_local_private_tokens(repo_root: Path = REPO_ROOT) -> list[str]:
+    """Load backticked personal mapping values from gitignored personal_habits.local.md if present."""
+    local_file = repo_root / "docs" / "memory" / "personal_habits.local.md"
+    if not local_file.is_file():
+        return []
+    tokens: list[str] = []
+    for raw in re.findall(r"=\s*`([^`\n]{2,40})`", local_file.read_text(encoding="utf-8", errors="replace")):
+        val = raw.strip().lower()
+        if val and not val.startswith(("{", "<", "docs/", "scripts/", "skills/")) and "/" not in val:
+            tokens.append(val)
+    return tokens
+
+
+def _contains_private_markers(text: str, repo_root: Path = REPO_ROOT) -> list[str]:
+    """检测文本中是否包含个人专属习惯或内部敏感项目标识（基于通用标签、哈希摘要与本地映射）。"""
     low = (text or "").lower()
-    return [m for m in _PRIVATE_MARKERS if m.lower() in low]
+    hits = [m for m in _PRIVATE_MARKERS if m.lower() in low]
+
+    for tok in _load_local_private_tokens(repo_root):
+        if tok in low and tok not in hits:
+            hits.append("local_habit_token")
+
+    candidates: set[str] = set()
+    for word in re.findall(r"[a-z0-9-]+", low):
+        candidates.add(word)
+        if "-" in word:
+            candidates.add(word.split("-", 1)[0] + "-")
+    for pair in re.findall(r"[a-z0-9]+ [a-z0-9]+", low):
+        candidates.add(pair)
+    for cjk in re.findall(r"[\u4e00-\u9fff]+", low):
+        for n in (2, 3, 4):
+            for i in range(len(cjk) - n + 1):
+                candidates.add(cjk[i : i + n])
+
+    for cand in candidates:
+        if hashlib.sha256(cand.encode("utf-8")).hexdigest() in _PRIVATE_TOKEN_SHA256:
+            hits.append("hashed_private_token")
+            break
+
+    return hits
 
 
 def _check_personal_paths(text: str) -> list[str]:
@@ -534,7 +586,10 @@ class HarnessMemoryLoop:
         combined_text = f"{title} {rule_statement} {anti_pattern} {source_context}"
         resolved_vis = (
             "local"
-            if (visibility == "local" or (visibility == "auto" and _contains_private_markers(combined_text)))
+            if (
+                visibility == "local"
+                or (visibility == "auto" and _contains_private_markers(combined_text, self.repo_root))
+            )
             else "public"
         )
 
@@ -672,7 +727,7 @@ class HarnessMemoryLoop:
 
         if self.habits_path.is_file():
             pub_text = self.habits_path.read_text(encoding="utf-8")
-            priv_hits = _contains_private_markers(pub_text)
+            priv_hits = _contains_private_markers(pub_text, self.repo_root)
             if priv_hits:
                 issues.append(f"公开习惯库 learned_habits.md 含隐私/内部标识: {priv_hits}")
             path_hits = _check_personal_paths(pub_text)

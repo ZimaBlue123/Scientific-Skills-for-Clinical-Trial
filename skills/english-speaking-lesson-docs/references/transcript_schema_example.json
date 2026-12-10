@@ -1,0 +1,62 @@
+{
+  "type": "transcript",
+  "header_title": "英语口语课课堂实录（YYYY-MM-DD）| 示例主题",
+  "title": "英语口语课课堂实录（逻辑精修与词汇分级版）",
+  "subtitle": "课程日期：YYYY年MM月DD日  |  适用对象：小学四年级（Grade 4）  |  角色：Teacher（老师） & Student（学生）  |  主题：示例主题",
+  "revision_notes": [
+    "本实录基于课堂录音精修整理，已修正时态、单复数及口误表达，忠实保留课堂原意与自然对话节奏；",
+    "全文采用三级词汇与句型分色标注（绿色=基础进阶、蓝色=句型搭配、红色=挑战拓展），文末附带分级复习表。"
+  ],
+  "vocab_map": {
+    "creative": "green",
+    "move on to": "blue",
+    "spot on": "red"
+  },
+  "chapters": [
+    {
+      "heading": "一、课前热身（Warm-Up）",
+      "entries": [
+        {
+          "type": "note",
+          "text": "【情景提示】师生围绕课间趣事展开轻松破冰。"
+        },
+        {
+          "type": "turn",
+          "speaker": "Teacher",
+          "text": "That is very creative! Now let's move on to today's topic."
+        },
+        {
+          "type": "turn",
+          "speaker": "Student",
+          "text": "Okay, I am ready!"
+        },
+        {
+          "type": "turn",
+          "speaker": "Teacher",
+          "text": "Spot on! Let's begin."
+        }
+      ]
+    }
+  ],
+  "appendix_title": "附录：四年级重点词汇、词组与固定搭配分级复习表",
+  "appendix": [
+    {
+      "tier": "green",
+      "term": "creative",
+      "meaning": "有创造力的",
+      "example": "That is very creative!"
+    },
+    {
+      "tier": "blue",
+      "term": "move on to ...",
+      "meaning": "继续进行，转向（下一个话题）",
+      "example": "Now let's move on to today's topic."
+    },
+    {
+      "tier": "red",
+      "term": "spot on",
+      "meaning": "完全正确，正中靶心",
+      "example": "Spot on! Let's begin."
+    }
+  ]
+}

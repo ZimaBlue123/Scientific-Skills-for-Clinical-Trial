@@ -15,10 +15,13 @@ from openpyxl.comments import Comment
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from scripts.pipeline.export.docx_builder import (
+    add_bookmark,
     add_hyperlink,
+    add_internal_hyperlink,
     configure_a4_section,
     configure_table_autofit_window,
     enable_table_header_repeat,
+    format_structured_comment_body,
 )
 from scripts.pipeline.validate.docx_clean_validator import check_docx
 from scripts.pipeline.validate.xlsx_integrity_validator import check_xlsx_integrity
@@ -96,6 +99,25 @@ class DocxBuilderHelpersTests(unittest.TestCase):
             res_dirty = check_docx(dirty_path)
             self.assertFalse(res_dirty.is_clean)
             self.assertEqual(res_dirty.issues[0].issue_type, "blue_font")
+
+    def test_bookmark_internal_hyperlink_and_structured_comment_helpers(self) -> None:
+        formatted = format_structured_comment_body(["First issue", "Second issue"])
+        self.assertEqual(formatted, "• First issue\n• Second issue")
+        self.assertEqual(format_structured_comment_body(["Single point"]), "Single point")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            doc_path = Path(tmp) / "internal_links.docx"
+            doc = Document()
+            p_ref = doc.add_paragraph("Claim supported by literature")
+            add_internal_hyperlink(p_ref, "Ref_1", "[1]", color_hex="0000FF", superscript=True)
+
+            p_target = doc.add_paragraph()
+            run = add_bookmark(p_target, "Ref_1", "[1] Reference Source", bookmark_id=1)
+            self.assertIsNotNone(run)
+            doc.save(str(doc_path))
+
+            res = check_docx(doc_path)
+            self.assertTrue(res.is_clean, res.issues)
 
 
 class XlsxIntegrityValidatorTests(unittest.TestCase):

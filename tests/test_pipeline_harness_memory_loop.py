@@ -188,3 +188,22 @@ def test_public_local_visibility_isolation(tmp_path: Path) -> None:
 
     ok, issues = loop.check_all()
     assert ok is True, issues
+
+
+def test_hashed_private_marker_routes_to_local_without_plaintext(tmp_path: Path) -> None:
+    repo = _make_sandbox_repo(tmp_path)
+    mem_dir = tmp_path / "memory"
+    loop = HarnessMemoryLoop(memory_dir=mem_dir, repo_root=repo)
+
+    masked_code = "".join(["TV", "AX", "-999"])
+    item = loop.record(
+        kind="delivery_habit",
+        scope="docx",
+        title=f"{masked_code} 项目排版备注",
+        rule_statement=f"针对 {masked_code} 内部报告模板保持页眉编号格式一致。",
+        explicit=True,
+        visibility="auto",
+    )
+    assert item["status"] == "promoted"
+    assert item["visibility"] == "local"
+    assert masked_code not in loop.habits_path.read_text(encoding="utf-8")

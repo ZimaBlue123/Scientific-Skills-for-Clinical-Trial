@@ -26,6 +26,9 @@ python = "3.13"
 [skills.docx]
 packages = ["defusedxml", "lxml"]
 
+[skills.english-speaking-lesson-docs]
+packages = ["python-docx", "pymupdf"]
+
 [skills.xlsx]
 packages = ["openpyxl", "defusedxml", "lxml"]
 

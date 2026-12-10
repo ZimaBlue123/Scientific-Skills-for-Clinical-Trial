@@ -58,7 +58,9 @@ _COMMAND_PATH = re.compile(
 
 # An absolute path under someone's home or drive mount is a leaked local
 # environment: it names a person, and it cannot work on any other machine.
-_PERSONAL_PATH = re.compile(r"/(?:mnt/[a-z]/Users|home|Users)/(?!<|\$|\{)([A-Za-z0-9._-]+)/")
+_PERSONAL_PATH = re.compile(
+    r"(?:/(?:mnt/[a-z]/Users|home|Users)/|[A-Za-z]:\\Users\\)(?!<|\$|\{)([A-Za-z0-9._-]+)[/\\]"
+)
 
 # Service and platform accounts that legitimately appear in documentation --
 # `/home/dnanexus/` is where a DNAnexus worker runs, not somebody's laptop --

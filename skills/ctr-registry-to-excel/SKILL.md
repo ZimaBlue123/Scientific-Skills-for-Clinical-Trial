@@ -3,7 +3,7 @@ name: ctr-registry-to-excel
 description: 把 CTR 临床试验登记平台导出的 Word（.doc）关键信息，按语义对号入座录入到既有的临床试验 Excel 数据库。当用户要求「把 CTR/登记 Word 里的信息录入/更新到 Excel」「补齐/核对登记号」「按登记号倒序整理临床数据库」时使用。覆盖全流程：Word COM 提取 .doc 文本 → 字段解析（药物名去曾用名、试验设计三段拼接、试验药/对照药扒分组、终点序号+评价时间、暂未填写留空）→ 按登记号命中则补全/覆盖、未命中则新增 → 全表格式统一 → 按登记号倒序 → 逐列 diff。内含九个会静默毁掉交付物的坑：PowerShell 的 New-Object -ComObject 被安全策略拦截、按行号删行误删他行、新增行漏写主键导致排序崩溃、补日期落成序列号、None 语义不清该清空却跳过、内容变长沿用旧行高被截断、重排后 auto_filter 未更新、无源文档凭空统一格式造成造假、present_files 预览导致文件被独占锁。用户说「Excel 打不开 / 日期变成一串数字 / 行数不对 / 某行不见了」时必须优先加载本技能。
 license: Unknown
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   skill-author: "K-Dense Inc."
 ---
 
@@ -78,7 +78,7 @@ python skills/ctr-registry-to-excel/scripts/extract_ctr_doc_text.py <doc目录> 
 .venv/Scripts/python.exe skills/ctr-registry-to-excel/scripts/verify_ctr_excel.py 新库_v2.xlsx --sheet 表名
 ```
 七个 PART：zip 完整性 / 主键非空去重 / 倒序 / 日期列类型与占位符 / 计数列类型 /
-括号空格归一化 / auto_filter 范围。exit 0 才算过。
+括号空格归一化 / auto_filter 范围（另含 PART 8 末尾空白行与行高清理 / PART 9 终点序号统一）。exit 0 才算过。
 
 ### 第 6 步 回归（可选但推荐）
 用同一份 records.json 从**改动前的库**再跑一次，逐格比对两次输出应完全一致
@@ -98,7 +98,7 @@ python skills/ctr-registry-to-excel/scripts/extract_ctr_doc_text.py <doc目录> 
 ## 九个坑
 
 1. **`.doc` 不读就不能开始**：python-docx 读不了；PowerShell 的 `New-Object -ComObject`
-   被安全策略拦截。用系统 python + pywin32 调 Word COM，这是唯一无损路径。
+   被安全策略拦截。用系统 python + pywin32 调 Word COM；若早期 CDE 导出的 WordProcessingML XML `.doc` 存在畸形 `<tc>` 标签导致 Word COM 报错，改用 `lxml.etree.XMLParser(recover=True)` 直接解析 `<w:tr>`/`<w:tc>`/`<w:t>`。
 2. **删除/去重绝不能按行号**：重排一次行号就失效，本技能第一版就按「第 33 行」删，
    结果误删了另一家企业的记录。**永远按登记号去重**（保留首现）。
 3. **新增行必须自己写主键列**：只填充非主键字段会让 C 列为空，排序时
@@ -115,6 +115,8 @@ python skills/ctr-registry-to-excel/scripts/extract_ctr_doc_text.py <doc目录> 
    改了就是丢信息或造假。只做 `references/cleanup-rules.md` 白名单里的替换。
 9. **不要用 present_files 预览交付的 Office 文件**：预览实例持独占锁，
    用户本地打开会报「文件正在使用 / 被'另一用户'锁定」。验证完就放手。
+10. **删行后末尾空白行残留畸形行高**：剔除/重排后必须删除 `last_row` 之后的空白行并清理 `ws.row_dimensions[r]`（`r > last_row`），否则 Excel 末尾会出现高矮不一的空白行。
+11. **终点条目序号混用**：不同年代文档或手工表常混用 `1、`、`1. `、`1.`，`sync_ctr_registry_to_excel.py` 已在写入时统一为紧贴内容的英文句点 `1.`（仅匹配序号边界，不触碰 `0.5`/`1.0` 等小数）。
 
 ## 交付前验证清单
 

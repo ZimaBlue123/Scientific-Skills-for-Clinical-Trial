@@ -357,6 +357,92 @@ def add_hyperlink(
     return hyperlink
 
 
+def format_structured_comment_body(points: Sequence[str], bullet: str = "• ") -> str:
+    """Format multi-point Word review comments with one bulleted line per point."""
+    cleaned: list[str] = []
+    for raw in points:
+        item = str(raw).strip()
+        if not item:
+            continue
+        if len(points) > 1 and not item.startswith((bullet.strip(), "-", "*", "•")):
+            cleaned.append(f"{bullet}{item}")
+        else:
+            cleaned.append(item)
+    return "\n".join(cleaned)
+
+
+def add_bookmark(
+    paragraph,
+    bookmark_name: str,
+    text: str | None = None,
+    bookmark_id: int = 1,
+):
+    """Insert an OOXML bookmark (``w:bookmarkStart`` / ``w:bookmarkEnd``) into ``paragraph``."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    start = OxmlElement("w:bookmarkStart")
+    start.set(qn("w:id"), str(bookmark_id))
+    start.set(qn("w:name"), bookmark_name)
+    paragraph._p.append(start)
+
+    run = paragraph.add_run(text) if text is not None else None
+
+    end = OxmlElement("w:bookmarkEnd")
+    end.set(qn("w:id"), str(bookmark_id))
+    paragraph._p.append(end)
+    return run
+
+
+def add_internal_hyperlink(
+    paragraph,
+    anchor: str,
+    text: str,
+    color_hex: str = "0000FF",
+    underline: bool = False,
+    superscript: bool = False,
+):
+    """Append an internal OOXML ``<w:hyperlink w:anchor=...>`` cross-reference to ``paragraph``."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("w:anchor"), anchor)
+    hyperlink.set(qn("w:history"), "1")
+
+    new_run = OxmlElement("w:r")
+    r_pr = OxmlElement("w:rPr")
+
+    r_fonts = OxmlElement("w:rFonts")
+    r_fonts.set(qn("w:ascii"), _ASCII_FONT)
+    r_fonts.set(qn("w:hAnsi"), _ASCII_FONT)
+    r_fonts.set(qn("w:eastAsia"), _EAST_ASIA_FONT)
+    r_fonts.set(qn("w:cs"), _ASCII_FONT)
+    r_pr.append(r_fonts)
+
+    clr = OxmlElement("w:color")
+    clr.set(qn("w:val"), color_hex.lstrip("#").upper())
+    r_pr.append(clr)
+
+    if underline:
+        u = OxmlElement("w:u")
+        u.set(qn("w:val"), "single")
+        r_pr.append(u)
+
+    if superscript:
+        vert = OxmlElement("w:vertAlign")
+        vert.set(qn("w:val"), "superscript")
+        r_pr.append(vert)
+
+    new_run.append(r_pr)
+    t = OxmlElement("w:t")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+    return hyperlink
+
+
 __all__ = [
     "create_clinical_docx",
     "apply_cn_en_fonts",
@@ -368,4 +454,7 @@ __all__ = [
     "enable_table_header_repeat",
     "configure_table_autofit_window",
     "add_hyperlink",
+    "format_structured_comment_body",
+    "add_bookmark",
+    "add_internal_hyperlink",
 ]

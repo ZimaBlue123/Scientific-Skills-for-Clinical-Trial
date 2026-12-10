@@ -302,7 +302,10 @@ scripts/_tools/*.txt
 # Local memory queues, personal habits & sheet scratch (never commit)
 # ==========================================================
 .sheet-materials/
+scripts/tasks/
 docs/memory/staging_queue.json
 docs/memory/audit_ledger.jsonl
 docs/memory/*.local.*
 docs/**/*.local.*
+*.local.json
+*.local.yaml

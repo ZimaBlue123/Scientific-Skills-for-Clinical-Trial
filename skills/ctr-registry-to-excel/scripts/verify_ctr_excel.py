@@ -171,6 +171,38 @@ def main() -> int:
         warns.append("PART7 auto_filter %r != %r" % (ws.auto_filter.ref, expect))
     print("PART 7  auto_filter range .............. %s" % ("PASS" if af_ok else "WARN"))
 
+    # PART 8 - trailing blank rows & row_dimensions hygiene ----------------
+    stale_dims = [
+        r for r, dim in ws.row_dimensions.items()
+        if r > last_row and dim.height is not None
+    ]
+    trailing_rows = max(0, ws.max_row - last_row)
+    if trailing_rows:
+        fails.append("PART8 %d trailing blank row(s) after row %d (max_row=%d)"
+                     % (trailing_rows, last_row, ws.max_row))
+    if stale_dims:
+        fails.append("PART8 %d trailing row(s) with custom height: %s"
+                     % (len(stale_dims), stale_dims[:10]))
+    p8_ok = not trailing_rows and not stale_dims
+    print("PART 8  trailing blank rows ............ %s  (extra=%d, custom_h=%d)"
+          % ("PASS" if p8_ok else "FAIL", trailing_rows, len(stale_dims)))
+
+    # PART 9 - endpoint numbering consistency ------------------------------
+    eprob = []
+    for c, name in enumerate(headers, 1):
+        if "终点" not in name:
+            continue
+        for r in range(a.header_row + 1, last_row + 1):
+            v = ws.cell(r, c).value
+            if not isinstance(v, str):
+                continue
+            if re.search(r"(?m)^\d+\s*[、．]", v) or re.search(r"(?m)^\d+\.\s+", v):
+                eprob.append((r, name, "mixed/spaced numbering"))
+    for p in eprob:
+        warns.append("PART9 row %d %s: %s" % p)
+    print("PART 9  endpoint numbering ............. %s  (%d warning)"
+          % ("PASS" if not eprob else "WARN", len(eprob)))
+
     print("-" * 62)
     for f in fails:
         print("FAIL:", f)

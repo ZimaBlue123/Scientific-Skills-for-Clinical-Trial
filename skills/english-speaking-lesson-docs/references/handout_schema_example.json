@@ -1,0 +1,70 @@
+{
+  "type": "handout",
+  "header_title": "1-on-1 口语课讲义（YYYY-MM-DD）| 示例主题",
+  "title": "1-on-1 English Speaking Lesson Handout",
+  "subtitle": "课程日期：YYYY年MM月DD日  |  适用对象：小学四年级（Grade 4）  |  时长：30 分钟  |  主题：示例主题",
+  "summary": "本讲义包含 Lesson Summary（课程总览）、分时教学路线图及差异化互动 Part，并在全文及文末附件统一应用三级词汇与句型分色标注。",
+  "roadmap": [
+    ["Part 1", "8 mins", "Warm-Up（日常破冰与校园趣事分享）"],
+    ["Part 2", "15 mins", "Core Activity（主题精讲 / 情景对话 / 歌曲或游戏互动）"],
+    ["Part 3", "5 mins", "Wrap-Up & Mini Homework（课堂回顾与下节课小任务）"]
+  ],
+  "vocab_map": {
+    "schedule": "green",
+    "how was your day": "blue",
+    "get the hang of": "red"
+  },
+  "parts": [
+    {
+      "tag": "PART 1  |  Approx. 8 Mins",
+      "title": "Warm-Up & Daily Highlights（热身与校园见闻）",
+      "objective": "Help the student share recent school moments using simple past tense.",
+      "blocks": [
+        {
+          "type": "card",
+          "title": "Teacher's Script — 破冰引导",
+          "items": [
+            {"label": "Greeting", "text": "\"Hi! How was your day at school today?\""},
+            {"label": "Follow-up", "text": "\"Can you tell me about your school schedule today?\""}
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "PART 2  |  Approx. 15 Mins",
+      "title": "Core Activity（主题精讲与双向互动）",
+      "objective": "Practice key expressions through bilingual examples and guided speaking.",
+      "blocks": [
+        {
+          "type": "bilingual_table",
+          "title": "Key Sentences（核心双语示例表）",
+          "headers": ["English Expression", "中文释义"],
+          "rows": [
+            ["You got the hang of it!", "你已经掌握窍门啦！"]
+          ]
+        }
+      ]
+    }
+  ],
+  "appendix_title": "附件：本课重点词汇、词组与固定搭配分级汇总表",
+  "appendix": [
+    {
+      "tier": "green",
+      "term": "schedule",
+      "meaning": "日程表，课程表",
+      "example": "Can you tell me about your school schedule today?"
+    },
+    {
+      "tier": "blue",
+      "term": "how was your day",
+      "meaning": "你今天过得怎么样？",
+      "example": "Hi! How was your day at school today?"
+    },
+    {
+      "tier": "red",
+      "term": "get the hang of",
+      "meaning": "掌握……的窍门，学会",
+      "example": "You got the hang of it!"
+    }
+  ]
+}
