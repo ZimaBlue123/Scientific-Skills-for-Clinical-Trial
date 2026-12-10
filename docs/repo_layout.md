@@ -12,6 +12,7 @@ Scientific-Skills-for-Clinical_Trial/
 │   ├── SCRIPTS_INDEX.md       # 全局脚本能力与快速复用索引（自动生成）
 │   ├── pipeline/              # 核心业务流：ingest → extract → transform → validate → export/convert/literature/review
 │   ├── _tools/                # 内部运维与审计工具（自检、索引生成、清理、编码修复）
+│   ├── tasks/                 # 本地项目/单次任务定稿脚本（受 .gitignore 隔离，不入库）
 │   └── clinical-automation/   # 外部迁入的 vendored 能力库（只读，见 AGENTS.md 3.1）
 ├── reports/                   # 生成产物（默认不入库；见 .gitignore）
 ├── tests/                     # 测试（至少保证 CI 能跑通）

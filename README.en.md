@@ -95,6 +95,7 @@ Scientific-Skills-for-Clinical_Trial/
 │   ├── SCRIPTS_INDEX.md   # Global script capability & reuse index
 │   ├── pipeline/          # Modular data processing pipeline
 │   ├── _tools/            # Governance, index generation & validation tools
+│   ├── tasks/             # Local task-specific finalized scripts (gitignored)
 │   └── clinical-automation/ # External vendored automation library (read-only)
 ├── tests/                 # Tests
 ├── pyproject.toml         # Project metadata + ruff/mypy/pytest config
@@ -110,7 +111,7 @@ For maintenance conventions and details, see `docs/repo_layout.md`.
 
 ## Skills List and Usage
 
-This repository currently includes **180 skills**, grouped as follows.
+This repository currently includes **182 skills**, grouped as follows.
 
 ### Core Data Analysis Skills
 

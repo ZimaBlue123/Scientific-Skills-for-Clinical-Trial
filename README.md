@@ -92,12 +92,13 @@ cp -r ./skills/* ~/.cursor/skills/
 
 ```
 Scientific-Skills-for-Clinical_Trial/
-├── skills/                # 每个 skill 一个目录（核心内容，181 个）
+├── skills/                # 每个 skill 一个目录（核心内容，182 个）
 ├── docs/                  # 长文档（索引见下方"文档索引"）
 ├── scripts/               # 仓库级可执行脚本入口
 │   ├── SCRIPTS_INDEX.md   # 全局脚本能力与快速复用索引（自动生成）
 │   ├── pipeline/          # 模块化数据处理管线（ingest/extract/transform/convert/export/validate/review/literature）
 │   ├── _tools/            # 内部审计/索引/自检/维护脚本
+│   ├── tasks/             # 本地任务专用定稿脚本（受 .gitignore 隔离）
 │   └── clinical-automation/ # 外部子项目（只读）
 ├── tests/                 # 测试
 ├── pyproject.toml         # 项目元数据 + ruff/mypy/pytest 配置
@@ -150,7 +151,7 @@ python scripts/_tools/fix_unused_imports.py
 
 ## Skills 清单与使用方法
 
-本仓库包含 **181 个 skills**（已合并上游 scientific-skills 的非重复条目），分为以下几类：
+本仓库包含 **182 个 skills**（已合并上游 scientific-skills 的非重复条目），分为以下几类：
 
 ### 核心数据分析 Skills
 
