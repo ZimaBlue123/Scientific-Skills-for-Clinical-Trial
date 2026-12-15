@@ -29,7 +29,7 @@ metadata:
 
 ## 交付物形态
 
-多子表 Excel，与 TVAX-009B Ⅰ期 / TVAX-009-002 Ⅱ期交付稿同构：
+多子表 Excel，与 HBV-P1 Ⅰ期 / HBV-P2 Ⅱ期交付稿同构：
 
 ```
 00_说明    八节：目的/数据来源/人群组别/时点口径/统计方法/校准/结论依据/局限性
@@ -78,7 +78,7 @@ python scripts/parse_immunogenicity_listing.py --spec <项目规格>.json --dry-
 **`--dry-run` 不可跳过**：它会打印实际表头与列映射（`field::免前 -> 第 6 列 「HBsAb (mIU/ml)」`），
 肉眼确认 occurrence 取对了再往下走。
 
-> **踩过的坑**：同一册里常有表头高度相似的表。TVAX-009B Ⅰ期第 2 册中，
+> **踩过的坑**：同一册里常有表头高度相似的表。HBV-P1 Ⅰ期第 2 册中，
 > 「表16.2.5.9 乙肝两对半检测清单」与「表16.2.6.1 抗HBs结果清单」表头都含
 > 研究编号 / HBsAb / HBcAb，按关键词匹配会命中前者（多一列「采样时间」），结果全错。
 > 脚本因此按**题注**定位表格（题注段落之后的第一个 `w:tbl`），不要改回去。
@@ -95,13 +95,13 @@ python scripts/parse_immunogenicity_listing.py --spec <项目规格>.json --dry-
 python scripts/compute_noninferiority.py --self-check
 ```
 
-该命令用内置的两组官方已发表值（TVAX-009B Ⅰ期 6 项 Clopper-Pearson、
-TVAX-009-002 Ⅱ期 4 项 Miettinen-Nurminen + 4 项 Newcombe 交叉验证）校验实现。
+该命令用内置的两组官方已发表值（HBV-P1 Ⅰ期 6 项 Clopper-Pearson、
+HBV-P2 Ⅱ期 4 项 Miettinen-Nurminen + 4 项 Newcombe 交叉验证）校验实现。
 **不通过就别往下走。** `compute` 子命令内部也会先跑一遍自检，不通过则拒绝出数。
 
 ### Step 4：写规格文件
 
-复制 `assets/tvax_009b_phase1_spec.json` 改。规格是一份 JSON，驱动全流程 4 个脚本：
+复制 `assets/hbv_phase1_example_spec.json` 改。规格是一份 JSON，驱动全流程 4 个脚本：
 分析臂、清单来源、时点、人群筛选、事件类型、界值、官方校准值、说明页文案（narrative）。
 
 关键字段：
@@ -116,7 +116,7 @@ TVAX-009-002 Ⅱ期 4 项 Miettinen-Nurminen + 4 项 Newcombe 交叉验证）校
 ### Step 5：校准（不可跳过）
 
 删失值规则**不要凭经验选**。做法：对每个候选规则算一遍官方已发表的基线 GMC，
-取能吻合的那个。TVAX-009B Ⅰ期实测：
+取能吻合的那个。HBV-P1 Ⅰ期实测：
 
 | 规则 | 免前全人群 GMC（试验组/对照组） | 官方 | 结论 |
 |---|---|---|---|
@@ -135,11 +135,11 @@ TVAX-009-002 Ⅱ期 4 项 Miettinen-Nurminen + 4 项 Newcombe 交叉验证）校
 **FAS 官方汇总表如果对缺失值采用末次观测结转（LOCF），按清单重算必然对不上。**
 
 - 有 LOCF → FAS **只能引用官方发表值**，PPS 逐例重算；说明页写明理由
-- 无脱落/无缺失（如 TVAX-009B Ⅰ期 80 例全完成） → PPS 与 FAS **均可重算**，但仍须逐项校准
+- 无脱落/无缺失（如 HBV-P1 Ⅰ期 80 例全完成） → PPS 与 FAS **均可重算**，但仍须逐项校准
 
 判据：`报表里的 FAS N` 是否等于「真实在集且有该时点检测结果的人数」。
 若不相等但官方表仍有 N 个人的率，多半是 LOCF 或 LOCF 变体。详见
-`references/case_tvax_009_phase2.md`。
+`references/case_hbv_phase2.md`。
 
 ### Step 6：计算与出 Excel
 
@@ -205,11 +205,11 @@ GMC 比值 = GMC1/GMC2、汇总页与比较页一致、`spec.verification.offici
 | `scripts/compute_noninferiority.py` | 统计内核 + 自检 + 计算（纯标准库） |
 | `scripts/build_noninferiority_workbook.py` | results.json → 多子表 Excel |
 | `scripts/selfcheck_output.py` | 交付稿自检 + 官方值三方对账 |
-| `assets/tvax_009b_phase1_spec.json` | 可直接复制改的完整规格样例 |
+| `assets/hbv_phase1_example_spec.json` | 可直接复制改的完整规格样例 |
 | `references/stat_methods.md` | 统计口径与公式 |
 | `references/deliverable_format.md` | Excel 版式与说明页模板 |
-| `references/case_tvax_009b_phase1.md` | 案例：Ⅰ期 全 PPS/FAS 重算路线 |
-| `references/case_tvax_009_phase2.md` | 案例：Ⅱ期 FAS 走 LOCF、只能引用官方值 |
+| `references/case_hbv_phase1.md` | 案例：Ⅰ期 全 PPS/FAS 重算路线 |
+| `references/case_hbv_phase2.md` | 案例：Ⅱ期 FAS 走 LOCF、只能引用官方值 |
 
 ## Pre-flight Check
 

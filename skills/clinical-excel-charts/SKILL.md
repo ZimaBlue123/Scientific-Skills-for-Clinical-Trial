@@ -17,10 +17,10 @@ metadata:
 
 ```bash
 cd scripts/clinical-automation/01_Excel_Charts
-python fill_clinical_table.py input/TVAX-006.xlsx                 # 自动检测全部支持子表
-python fill_clinical_table.py input/TVAX-006.xlsx --type gmc      # 仅 GMC
-python fill_clinical_table.py input/TVAX-006.xlsx --type gmi      # 仅 GMI
-python fill_clinical_table.py input/TVAX-006.xlsx --sheets "总体GMC,40-59岁GMC"
+python fill_clinical_table.py input/study_immunogenicity.xlsx                 # 自动检测全部支持子表
+python fill_clinical_table.py input/study_immunogenicity.xlsx --type gmc      # 仅 GMC
+python fill_clinical_table.py input/study_immunogenicity.xlsx --type gmi      # 仅 GMI
+python fill_clinical_table.py input/study_immunogenicity.xlsx --sheets "总体GMC,40-59岁GMC"
 ```
 
 - GMC / GMI 从详细统计表（`LS GMC/GMI 95%CI` 格式，如 `768.17(507.87, 1161.89)`）自动解析并填入

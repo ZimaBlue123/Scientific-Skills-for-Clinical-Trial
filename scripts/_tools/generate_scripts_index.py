@@ -31,6 +31,18 @@ INDEX_PATH = SCRIPTS_DIR / "SCRIPTS_INDEX.md"
 
 MAX_EXPORTS = 6
 MAX_ARGS = 6
+STRAY_SCRIPT_SUFFIXES = frozenset({".py", ".ps1", ".sh", ".cmd", ".bat"})
+
+
+def find_stray_root_scripts() -> list[Path]:
+    """Return script files placed directly in scripts/ root (violates AGENTS.md §3)."""
+    if not SCRIPTS_DIR.exists():
+        return []
+    return sorted(
+        p
+        for p in SCRIPTS_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in STRAY_SCRIPT_SUFFIXES
+    )
 
 
 @dataclass
@@ -307,16 +319,41 @@ def main() -> int:
         return 0
 
     content = render_markdown(collect_entries())
+    stray_scripts = find_stray_root_scripts()
     if args.check:
+        ok = True
         current = INDEX_PATH.read_text(encoding="utf-8") if INDEX_PATH.exists() else ""
         if current.replace("\r\n", "\n") != content:
-            print(f"{INDEX_PATH.relative_to(REPO_ROOT).as_posix()} is stale; run generate_scripts_index.py", file=sys.stderr)
+            print(
+                f"{INDEX_PATH.relative_to(REPO_ROOT).as_posix()} is stale; run generate_scripts_index.py",
+                file=sys.stderr,
+            )
+            ok = False
+        if stray_scripts:
+            print(
+                "Stray scripts found directly in scripts/ root (AGENTS.md §3 violation):",
+                file=sys.stderr,
+            )
+            for p in stray_scripts:
+                print(
+                    f"  - {p.relative_to(REPO_ROOT).as_posix()} -> move to scripts/pipeline/<stage>/, scripts/_tools/, or scripts/tasks/",
+                    file=sys.stderr,
+                )
+            ok = False
+        if not ok:
             return 1
-        print("SCRIPTS_INDEX.md is up to date.")
+        print("SCRIPTS_INDEX.md is up to date and scripts/ root has no stray scripts.")
         return 0
 
     INDEX_PATH.write_text(content, encoding="utf-8", newline="\n")
     print(f"Generated {INDEX_PATH.relative_to(REPO_ROOT).as_posix()} with {len(collect_entries())} indexed scripts.")
+    if stray_scripts:
+        print(
+            "[WARN] Stray scripts found directly in scripts/ root (move to pipeline/, _tools/, or tasks/):",
+            file=sys.stderr,
+        )
+        for p in stray_scripts:
+            print(f"  - {p.relative_to(REPO_ROOT).as_posix()}", file=sys.stderr)
     return 0
 
 

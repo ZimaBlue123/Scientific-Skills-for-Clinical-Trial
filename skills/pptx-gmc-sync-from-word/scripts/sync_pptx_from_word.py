@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sync PPT slide tables from Word GMC / n / P-values.
 
-TVAX immunogenicity deck structure:
+Vaccine immunogenicity deck structure:
 - Slide 1 uses PPS sources (including M4 supplement)
 - Slide 2 uses FAS sources (including M4 P-column supplement)
 - Slide 4 table 1 uses C3/C2 analysis-set split

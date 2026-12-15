@@ -29,6 +29,8 @@ except ModuleNotFoundError:
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SKILLS_DIR = REPO_ROOT / "skills"
 TESTS_DIR = REPO_ROOT / "tests"
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+STRAY_SCRIPT_SUFFIXES = frozenset({".py", ".ps1", ".sh", ".cmd", ".bat"})
 REQUIREMENTS = TESTS_DIR / "skill-requirements.toml"
 PLUGIN_MANIFEST = REPO_ROOT / "plugin.json"
 PYPROJECT = REPO_ROOT / "pyproject.toml"
@@ -128,6 +130,23 @@ class AgentPluginTests(unittest.TestCase):
                 skill_md = SKILLS_DIR / name / "SKILL.md"
                 self.assertTrue(skill_md.is_file())
                 self.assertEqual(skill_md.parent.parent, SKILLS_DIR)
+
+
+class ScriptsLayoutTests(unittest.TestCase):
+    """Enforce AGENTS.md §3: no stray script files directly in scripts/ root."""
+
+    def test_scripts_root_has_no_stray_scripts(self) -> None:
+        stray = sorted(
+            p.name
+            for p in SCRIPTS_DIR.iterdir()
+            if p.is_file() and p.suffix.lower() in STRAY_SCRIPT_SUFFIXES
+        )
+        self.assertEqual(
+            stray,
+            [],
+            f"Stray scripts found in scripts/ root (AGENTS.md §3): {stray}. "
+            "Move to scripts/pipeline/<stage>/, scripts/_tools/, or scripts/tasks/.",
+        )
 
 
 if __name__ == "__main__":

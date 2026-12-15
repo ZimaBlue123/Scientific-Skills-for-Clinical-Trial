@@ -22,7 +22,7 @@ from pipeline.review.audit_ledger_and_findings import (  # noqa: E402
 
 def _sample_ledger(status: str = "checked") -> dict:
     return init_coverage_ledger(
-        study_id="TVAX-020",
+        study_id="STUDY-020",
         document="DRR_V0.1.docx",
         units=[
             {"unit_id": "SEC-1", "title": "Study Overview", "category": "section", "status": status},
@@ -34,7 +34,7 @@ def _sample_ledger(status: str = "checked") -> dict:
 def _sample_findings() -> dict:
     return {
         "schema_version": "1.0",
-        "study_id": "TVAX-020",
+        "study_id": "STUDY-020",
         "findings": [
             {
                 "finding_id": "F-002",
@@ -95,7 +95,7 @@ def test_ledger_init_validate_and_summary():
 def test_ledger_rejects_duplicate_unit_id():
     with pytest.raises(ValueError, match="duplicate unit_id"):
         init_coverage_ledger(
-            study_id="TVAX-020",
+            study_id="STUDY-020",
             document="DRR.docx",
             units=[
                 {"unit_id": "U1", "title": "A", "category": "section"},
@@ -168,7 +168,7 @@ def test_cli_roundtrip(tmp_path: Path):
             [
                 "init-ledger",
                 "--study-id",
-                "TVAX-020",
+                "STUDY-020",
                 "--document",
                 "DRR.docx",
                 "--units-json",

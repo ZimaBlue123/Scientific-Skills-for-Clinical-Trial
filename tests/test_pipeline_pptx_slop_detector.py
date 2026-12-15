@@ -24,7 +24,7 @@ def _make_clean_deck(path: Path) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     tb = slide.shapes.add_textbox(Inches(0.5), Inches(0.4), Inches(9.0), Inches(0.8))
     run = tb.text_frame.paragraphs[0].add_run()
-    run.text = "TVAX-033 Phase II Immunogenicity Summary"
+    run.text = "STUDY-033 Phase II Immunogenicity Summary"
     run.font.name = "Arial"
     run.font.size = Pt(22)
     run.font.color.rgb = RGBColor(0x1A, 0x1A, 0x1A)

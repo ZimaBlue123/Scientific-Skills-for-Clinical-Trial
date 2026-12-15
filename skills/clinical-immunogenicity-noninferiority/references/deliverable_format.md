@@ -1,7 +1,7 @@
 # Excel 交付稿版式规范
 
-`scripts/build_noninferiority_workbook.py` 生成的交付稿沿用 TVAX-009B Ⅰ期 /
-TVAX-009-002 Ⅱ期两版的版式。改版式时以本文件为准。
+`scripts/build_noninferiority_workbook.py` 生成的交付稿沿用 HBV-P1 Ⅰ期 /
+HBV-P2 Ⅱ期两版的版式。改版式时以本文件为准。
 
 ## 1. Sheet 结构
 

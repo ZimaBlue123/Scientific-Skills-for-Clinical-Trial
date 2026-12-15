@@ -1,6 +1,6 @@
 {
   "study": {
-    "id": "YDSWX(TVAX-009B)-001(I)",
+    "id": "{ProjectCode}-001(I)",
     "title": "重组乙型肝炎疫苗（汉逊酵母，铝佐剂）Ⅰ期临床试验"
   },
   "summary_title": "16 岁及以上｜全程免后 1 个月",
@@ -14,9 +14,9 @@
   "arm_field": "group",
 
   "source": {
-    "listing_docx": "review_materials/009B/远大赛威信重组乙肝(铝佐剂) I期-统计分析报告第2册(其余不良事件&清单).docx",
+    "listing_docx": "data/hbv_phase1_sar_vol2_listings.docx",
     "listing_caption": "表16.2.6.1",
-    "exclusions_docx": "review_materials/009B/远大赛威信重组乙肝(铝佐剂) I期-统计分析报告第2册(其余不良事件&清单).docx",
+    "exclusions_docx": "data/hbv_phase1_sar_vol2_listings.docx",
     "exclusions_caption": "表16.2.4.2",
     "header_row": 1,
     "id_col": "研究编号",

@@ -13,14 +13,13 @@
 
 ## 3. 脚本文件管理机制 (Script Management - Strict)
 
-- **统一归档与写入拦截 (Write Pre-Check)**：所有生成的 Python 脚本 (`.py` 文件) **必须且只能** 存放在 `scripts` 文件夹中。**【强制动作】：在调用任何写入文件或创建文件的工具（如 write_to_file）之前，Agent 必须进行路径校验（Pre-Check）—— 若目标路径不包含 `scripts/`，则严禁执行写入并必须自行修正路径。** 绝对禁止在根目录或其他非归档目录中散落临时脚本。
-- **任务后强制分类归档（Post-Task Subfolder Archiving — Mandatory, Long-Term Memory）**：严禁将任何新建脚本（`.py` / `.ps1` 等）散留在 `scripts/` 根目录。每次新建脚本并完成具体任务后，必须按职责归档到 `scripts/` 下对应子目录（新建时即可直接落位，或在任务完成后立即归档并清理中间过渡版本）：
-  - 通用可复用模块 → `scripts/pipeline/<ingest|extract|transform|convert|export|literature|review|validate>/`
-  - 仓库维护、自检、索引与预览工具 → `scripts/_tools/`
-  - 特定项目或单次具体任务专用定稿脚本 → `scripts/tasks/`（受 `.gitignore` 本地隔离，不提交至公开远程仓库）
-  - 外部只读子项目 → `scripts/clinical-automation/`（严禁向其中写入新脚本）
-  - 完成后确认 `scripts/` 根目录无任何散落脚本文件；若新增或修改通用/工具脚本，运行 `python scripts/_tools/generate_scripts_index.py` 刷新索引。本规范作为项目级长期记忆自动生效，后续所有任务默认按此执行。
-- **迭代清理机制**：在执行多轮迭代任务时（例如 V1 到 V10 版本的生成），一旦确认生成了最终版（Final/Latest），Agent **必须主动清理** 之前的过渡废弃脚本（如 `_v1.py` 至 `_v9.py` 等中间产物），只保留最终的执行脚本并进行重命名定档（如 `generate_[topic]_final.py`）。
+- **创建即落位与写入拦截 (Direct Placement & Write Pre-Check)**：严禁在仓库根目录或其他非归档目录中散落临时脚本，且**严禁直接在 `scripts/` 根目录新建或留存任何 `.py` / `.ps1` / `.sh` / `.cmd` / `.bat` 脚本**（即禁止写入 `scripts/<file>.py`）。**【强制动作】：在调用任何写入或创建脚本文件的工具之前，Agent 必须执行路径校验（Pre-Check）——新脚本必须一步到位落位至下列合法子目录之一，否则严禁写入并须立即修正目标路径：**
+  - **通用可复用模块**（含参数化、无项目硬编码路径的通用解析/转换/导出/校验逻辑）→ `scripts/pipeline/<ingest|extract|transform|convert|export|literature|review|validate>/`
+  - **仓库维护、自检、索引与预览工具** → `scripts/_tools/`
+  - **特定项目或单次具体任务专用定稿脚本**（含特定项目/数据文件路径、或仅服务于单次交付物生成）→ `scripts/tasks/`（受 `.gitignore` 本地隔离，不提交至公开远程仓库；该目录下定位仓库根目录须使用 `REPO_ROOT = Path(__file__).resolve().parents[2]`）
+  - **外部只读子项目** → `scripts/clinical-automation/`（严禁向其中写入新脚本）
+- **交付前硬门禁与索引同步 (Pre-Delivery Gate — Mandatory)**：每次新建或修改脚本并完成任务后，必须立即删除中间过渡版本（如 `_v1.py` 至 `_v9.py`），并执行 `python scripts/_tools/generate_scripts_index.py --check` 核验 `scripts/` 根目录零散落脚本且索引未过期；若新增或修改了 `scripts/pipeline/` 或 `scripts/_tools/` 中的模块，须先运行 `python scripts/_tools/generate_scripts_index.py` 刷新 `scripts/SCRIPTS_INDEX.md`。本规范作为项目级长期记忆自动生效，后续所有任务默认按此执行。
+- **迭代清理机制**：在执行多轮迭代任务时（例如 V1 到 V10 版本的生成），一旦确认生成了最终版（Final/Latest），Agent **必须主动清理** 之前的过渡废弃脚本（如 `_v1.py` 至 `_v9.py` 等中间产物），只保留最终的执行脚本并进行重命名定档（如 `scripts/tasks/generate_[topic]_final.py`）。
 - **文件命名规范**：脚本文件应具有自描述性（Self-descriptive），拒绝含糊不清的名称（如单纯的 `test.py` 或 `gen_docx.py`），应当准确指代其生成的报告内容。
 
 ### 3.1 豁免：vendored 子项目 `scripts/clinical-automation/`
@@ -111,7 +110,8 @@
   - 为表格启用行防跨页断行（`w:cantSplit`）前，**必须评估长文本数据行的实际行高是否超过所在节单页可用高度**；若单行高度超出一页，强设 `w:cantSplit` 会迫使 Word 将表格推向下一页，导致**「孤标题页（仅有表题无表格）」「空表头页（仅有表头无数据行）」或「超长行文本被截断」**。
   - **标准处理顺序**：① 优先优化列宽比例（长摘要/正文列分配 ≥50% 宽）并收紧表内排版（如表头 9.5 pt、正文 9 pt、1.15 倍行距、段前段后 0 pt、单元格上下边距 40 dxa），使各数据行高度控制在单页可完整容纳范围内；② 为表题设置 `w:keepNext` 与表头绑定；③ 若个别超长行经排版优化后仍必然超过单页高度，**仅为该超长行移除 `w:cantSplit`**（保留 `w:tblHeader` 跨页表头重复），避免空页或文字截断。
 - **渲染视觉核验（Visual QA）**：交付前应调用 `scripts/_tools/preview_docx.py` 经 Word COM 导出渲染页图并逐页检查，确认无任何跨页表格折断、孤标题页、空表头页、尾部零星溢出、文字截断或版式错位后再清理临时预览目录。
-- **Word 审阅批注条目化排版规范（Structured Multi-Point Comment Formatting）**：在 Word（`.docx`）文档中插入批注时，若单条批注包含多项意见或要点，**严禁将所有内容堆写在同一段落中**；每讲完一点必须**另起一行**，并使用统一的 bullet 符号（如 `• ` 或 `- `）逐条分隔呈现，确保批注层次分明、便于审阅人逐项阅读与核对。
+- **Word 审阅批注条目化排版规范（Structured Multi-Point Comment Formatting）**：在 Word（`.docx`）文档中插入批注时，若单条批注包含多项意见或要点，**严禁将所有内容堆写在同一段落中**；每讲完一点必须**另起一行**，并使用统一的 bullet 符号（如 `• ` 或 `- `）逐条分隔呈现，确保批注层次分明、便于审阅人逐项阅读与核对。批注采用极简无标题风格，**严禁**添加中括号标题（如 `【...】`）或 `P0`、`P1`、`P2` 等内部优先级标签，直接以 `• ` 分条陈述意见。
+- **Word 修订留痕去格式噪音规范（Track Changes — Content Only, No Formatting Revisions）**：以修订模式（Track Changes）修改 Word（`.docx`）文档时，**仅保留文本插入（`w:ins`）、文本删除（`w:del`）及审阅批注（Comments）痕迹**，不保留格式变动修订痕迹；交付前须清除全部格式修订节点（`w:rPrChange`、`w:pPrChange`、`w:tblPrChange`、`w:tcPrChange`、`w:trPrChange`、`w:sectPrChange`、`w:tblGridChange`、`w:numberingChange`），保持审阅面板简洁聚焦。
 - **长期效力**：本规范作为项目级默认操作准则长期自动生效，后续所有 Word 文档生成与修改任务均默认按此执行，无需用户逐次提醒。
 
 ## 11. Excel 交付文档批注排版与完整性校验规范 (Excel Comment Layout & Integrity Validation - Strict)
@@ -142,6 +142,7 @@
 - **固定默认项（Default Fixed Rules）**：
   - **纸张与页边距**：国际标准 A4（297 mm × 210 mm），**上、下、左、右页边距默认统一设为 `2.5 cm`**。
   - **字体**：**中文字体默认统一使用宋体（SimSun）**，**英文及数字默认统一使用 Times New Roman**；常规正文与标题颜色默认纯黑色（`#000000`）。
+  - **图表标题与表注排版规范（Caption & Table Note Spacing/Size — Default）**：图题与表题默认采用 **1.5 倍行距**；紧随表格下方的表注（`注：...`）**字号与所属表格内正文字号保持一致**，**段前间距默认设为 0.5 行**，**表注内容行距默认采用 1 倍行距（单倍行距）**（不再使用 1.5 倍行距）。
 - **弹性可调项（Flexible Baseline — 字号、行距、页眉、页脚、页码等）**：
   - **无特殊排版要求时**：默认参照国内《药品注册申报资料格式体例与整理规范》执行——中文正文不小于小四号（12 pt）、表格与脚注不小于五号（10.5 pt）、申报资料封面加粗四号（14 pt）、项目目录小四号（12 pt）、英文叙述性文本推荐 12 pt、行距不小于单倍行距；每页包含唯一性主题页眉或页脚及居中页码。
   - **有额外排版要求时**：当任务明确要求**页面精简压缩、表格尽量不跨页/单页完整容纳、收紧行距与段距以节省版面空间**等场景时，可灵活调整字号、行距、段距以及页眉/页脚配置，优先保障单页完整性与版面整洁。
@@ -167,6 +168,7 @@
 ## 15. 任务完成前置资产复用与新增摘要规范 (Task Completion Asset Summary Card - Strict)
 
 - **适用范围**：作为 `2-Scientific-Skills-for-Clinical_Trial` 项目级长期记忆，适用于本仓库内所有实质性任务（数据处理、文档生成、脚本编写、Skill 构建、代码重构等）；纯问答或简短方案确认交互可跳过，避免冗余。
+- **交付前归档核验（Pre-Delivery Archive Verification）**：在输出资产摘要卡片前，若本次任务新建或修改了脚本，**必须先确认**所有新脚本均已落位于 `scripts/` 下合法子目录（`scripts/pipeline/<stage>/`、`scripts/_tools/` 或 `scripts/tasks/`），确保 `scripts/` 根目录零散落脚本（可通过 `python scripts/_tools/generate_scripts_index.py --check` 核验），并在摘要卡片的 **新增** 字段中注明精确归档路径。
 - **置顶精简呈现（Mandatory Top Placement）**：每次完成实质性任务并向用户交付结果时，**必须在最终回复的最前面**，用最精简的一小段话或 GitHub 信息卡片（`> [!NOTE]`）清晰说明以下两项内容：
   1. **复用**：本次任务复用了哪些现有脚本与 Skill（无则简记 `无`）。
   2. **新增**：本次任务新生成了哪些脚本与 Skill（无则简记 `无`；新增 Skill 或核心脚本可用精简信息卡片配合可点击链接高亮展示）。

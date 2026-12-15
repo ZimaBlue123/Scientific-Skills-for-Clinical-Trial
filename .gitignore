@@ -307,5 +307,7 @@ docs/memory/staging_queue.json
 docs/memory/audit_ledger.jsonl
 docs/memory/*.local.*
 docs/**/*.local.*
+**/*.local.*
+*.local.md
 *.local.json
 *.local.yaml

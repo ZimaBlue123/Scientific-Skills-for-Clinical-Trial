@@ -1,0 +1,14 @@
+---
+description: Enforce direct subfolder placement for all scripts under scripts/ and pre-delivery zero-stray validation
+alwaysApply: true
+---
+
+# Scripts Organization & Direct-Placement Policy
+
+1. **Zero Stray Scripts in `scripts/` Root**: Never create or leave any `.py`, `.ps1`, `.sh`, `.cmd`, or `.bat` file directly under `scripts/` (`scripts/<file>.py` is strictly forbidden).
+2. **Direct Placement at Creation Time**: Every new script must be written directly into its proper subdirectory:
+   - Reusable parameterized modules -> `scripts/pipeline/<ingest|extract|transform|convert|export|literature|review|validate>/`
+   - Repository maintenance, audit, index, or preview tools -> `scripts/_tools/`
+   - Project-specific or one-off task deliverable scripts (hardcoded paths / single deliverable) -> `scripts/tasks/` (gitignored; resolve repo root via `REPO_ROOT = Path(__file__).resolve().parents[2]`)
+   - Vendored read-only library -> `scripts/clinical-automation/` (never write new scripts here)
+3. **Post-Task Cleanup & Pre-Delivery Gate**: Delete intermediate draft versions (e.g., `_v1.py`–`_v9.py`) once finalized. Before completing any task that creates or edits scripts, run `python scripts/_tools/generate_scripts_index.py --check` (after regenerating with `generate_scripts_index.py` if `pipeline/` or `_tools/` changed) to verify zero stray scripts in `scripts/` root and an up-to-date `SCRIPTS_INDEX.md`.

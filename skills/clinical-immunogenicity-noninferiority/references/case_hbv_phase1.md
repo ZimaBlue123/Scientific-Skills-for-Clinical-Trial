@@ -1,10 +1,10 @@
-# 案例：TVAX-009B Ⅰ期（PPS 与 FAS 均可逐例重算）
+# 案例：HBV-P1 Ⅰ期（PPS 与 FAS 均可逐例重算）
 
-研究：YDSWX(TVAX-009B)-001（I），重组乙型肝炎疫苗（汉逊酵母，铝佐剂）
+研究：{ProjectCode}-001(I)，重组乙型肝炎疫苗（汉逊酵母，铝佐剂）
 设计：单中心、随机、盲法、**阳性对照**（艾美汉信重组乙型肝炎疫苗（汉逊酵母））
 人群：16 岁及以上，0/1/6 月三剂，试验组 40 例 vs 对照组 40 例（FAS 80 例）
 
-完整可跑的规格文件见 `assets/tvax_009b_phase1_spec.json`。
+完整可跑的规格文件见 `assets/hbv_phase1_example_spec.json`。
 
 ## 1. 这次分析要回答什么
 
@@ -50,7 +50,7 @@
 
 判据用得上：官方 FAS 的 N（40/40）等于实际有检测结果的人数。
 若官方 N 明显大于实际有值人数，就要怀疑 LOCF——见
-`references/case_tvax_009_phase2.md`。
+`references/case_hbv_phase2.md`。
 
 ## 5. 删失值规则是怎么定下来的
 
@@ -120,7 +120,7 @@
 ## 9. 交付前的自检
 
 ```
-python scripts/selfcheck_output.py --spec assets/tvax_009b_phase1_spec.json --xlsx report.xlsx
+python scripts/selfcheck_output.py --spec assets/hbv_phase1_example_spec.json --xlsx report.xlsx
 # PASS 90 / FAIL 0
 ```
 

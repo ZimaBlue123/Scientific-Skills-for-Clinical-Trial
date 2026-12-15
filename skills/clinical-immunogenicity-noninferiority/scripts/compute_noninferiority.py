@@ -13,7 +13,7 @@
 
 CLI：
   python compute_noninferiority.py --self-check
-      用内置的两组官方发表值（TVAX-009B Ⅰ期、TVAX-009-002 Ⅱ期）校验本模块
+      用内置的两组官方发表值（HBV-P1 Ⅰ期、HBV-P2 Ⅱ期）校验本模块
 
   python compute_noninferiority.py --spec spec.json --subjects subjects.csv --out results.json
       按规格配置逐项计算，输出 JSON（供 build_noninferiority_workbook.py 消费）
@@ -366,16 +366,16 @@ def gmc_ratio_test(v1, v2, alpha: float = 0.05):
 # 内置校准（官方已发表值）
 # ---------------------------------------------------------------------------
 
-# TVAX-009B Ⅰ期 CSR（定稿 V1.0，2024-09-30）表 11-9 / 11-11 / 11-12
+# HBV-P1 Ⅰ期 CSR（定稿 V1.0，2024-09-30）表 11-9 / 11-11 / 11-12
 PHASE1_RATE = [
     # x, n, 官方率(%), CI 下限, CI 上限
     (30, 31, 96.77, 83.30, 99.92), (27, 27, 100.00, 87.23, 100.00),
     (38, 40, 95.00, 83.08, 99.39), (39, 40, 97.50, 86.84, 99.94),
     (37, 39, 94.87, 82.68, 99.37), (38, 39, 97.44, 86.52, 99.94),
 ]
-PHASE1_GMC_P = [("TVAX-009B Ⅰ期 全人群 FAS", 0.5066), ("TVAX-009B Ⅰ期 全人群 PPS2", 0.5440),
-                ("TVAX-009B Ⅰ期 免前阴性 FAS", 0.1696), ("TVAX-009B Ⅰ期 免前阴性 PPS2", 0.2048)]
-# TVAX-009-002 Ⅱ期 TFL 表 14.2.4.2.x 官方跨时点比较（率差 CI，Miettinen-Nurminen）
+PHASE1_GMC_P = [("HBV-P1 Ⅰ期 全人群 FAS", 0.5066), ("HBV-P1 Ⅰ期 全人群 PPS2", 0.5440),
+                ("HBV-P1 Ⅰ期 免前阴性 FAS", 0.1696), ("HBV-P1 Ⅰ期 免前阴性 PPS2", 0.2048)]
+# HBV-P2 Ⅱ期 TFL 表 14.2.4.2.x 官方跨时点比较（率差 CI，Miettinen-Nurminen）
 PHASE2_MN = [
     # (x1, n1, x2, n2, diff, lo, hi)
     (64, 74, 65, 71, -5.06, -15.94, 5.60),
