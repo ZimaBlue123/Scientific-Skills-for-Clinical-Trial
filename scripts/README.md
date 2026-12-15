@@ -47,6 +47,8 @@ scripts/
 | `transform/quantile_definitions.py` | 样本分位数定义库（精确复现 SAS PCTLDEF 1~5、Tukey hinges 与线性插值） | stdlib |
 | `convert/convert_doc_to_docx.py` | 旧版二进制 `.doc` 转 `.docx` | pywin32 |
 | `convert/convert_to_md.py` | 多格式 → Markdown 转换（支持段落/表格锚点编号） | markitdown, striprtf |
+| `convert/md_to_wechat_html.py` | Markdown 推文转微信公众号多主题交互式 HTML（含纯文本标题分离与配图占位） | stdlib |
+| `convert/pdf_ectd_converter.py` | eCTD 合规装甲与 PDF 字典键/XSS 深度清理 | PyMuPDF, pandas, openpyxl |
 | `export/docx_builder.py` | 程序化生成 Word 文档、A4 2.5 cm 页面配置 (`configure_a4_section`)、中英文字体规范化、OOXML 批注无损清除与条目化排版 (`strip_docx_comments`, `format_structured_comment_body`)、保格式段落/单元格文本替换 (`set_para_text_preserving_rpr`, `set_cell_single_text`)、表格窗口自适应与跨页表头/断行控制 (`configure_table_autofit_window`, `enable_table_header_repeat`, `enable_table_row_cant_split`)、书签与正蓝内/外超链接 (`add_bookmark`, `add_hyperlink`, `add_internal_hyperlink`) | python-docx |
 | `export/pptx_builder.py` | 程序化生成 PPT 文档与高亮批量移除 (`strip_pptx_highlights`) | python-pptx |
 | `export/update_docx_toc_fields.py` | 通过 Word COM 自动更新 `.docx` 目录域与页码 | pywin32 |
@@ -61,6 +63,7 @@ scripts/
 | `validate/xlsx_integrity_validator.py` | 校验 `.xlsx` 公式错误（`#REF!` 等）与失效数据验证（支持 `--recalc-com` 临时副本重算） | openpyxl |
 | `validate/docx_toc_validator.py` | 无损副本渲染核验 `.docx` 目录域与首页截图 | pywin32, PyMuPDF |
 | `validate/encoding_validator.py` | 文件 UTF-8 BOM 与乱码验证 | stdlib |
+| `validate/harness_memory_loop.py` | 对话驱动的自我闭环优化与双门禁记忆引擎（Gate A Tier-1 零冲突 + Gate B 自检回滚） | stdlib |
 | `validate/pptx_overflow_checker.py` | PowerPoint COM 实测表格单元格文字溢出与表格底边越界（防结论框遮挡） | pywin32 |
 | `validate/pptx_slop_detector.py` | PPTX 防“AI 模板味”确定性视觉与版式门控扫描（Floor / Reflex / Finish） | python-pptx |
 | `validate/pptx_validator.py` | PPTX 文本框越界检测 | python-pptx |

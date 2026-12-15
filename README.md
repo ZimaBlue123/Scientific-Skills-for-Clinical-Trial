@@ -92,7 +92,7 @@ cp -r ./skills/* ~/.cursor/skills/
 
 ```
 Scientific-Skills-for-Clinical_Trial/
-├── skills/                # 每个 skill 一个目录（核心内容，182 个）
+├── skills/                # 每个 skill 一个目录（核心内容，183 个）
 ├── docs/                  # 长文档（索引见下方"文档索引"）
 ├── scripts/               # 仓库级可执行脚本入口
 │   ├── SCRIPTS_INDEX.md   # 全局脚本能力与快速复用索引（自动生成）
@@ -151,7 +151,7 @@ python scripts/_tools/fix_unused_imports.py
 
 ## Skills 清单与使用方法
 
-本仓库包含 **182 个 skills**（已合并上游 scientific-skills 的非重复条目），分为以下几类：
+本仓库包含 **183 个 skills**（已合并上游 scientific-skills 的非重复条目），分为以下几类：
 
 ### 核心数据分析 Skills
 
@@ -207,6 +207,7 @@ python scripts/_tools/fix_unused_imports.py
 | `word-audit-report-format` | Word 审核报告字体规范 | `python scripts/pipeline/export/apply_audit_fonts.py` |
 | `pptx-gmc-sync-from-word` | Word GMC/例数/P 值同步到 PPT 指定页表格 | `python skills/pptx-gmc-sync-from-word/scripts/sync_pptx_from_word.py --word <docx> --ppt <pptx>` |
 | `docx-to-markdown` | DOCX 文本/表格抽取为 Markdown | `python skills/docx-to-markdown/scripts/extract_docx_text.py` |
+| `wechat-article-publisher` | 公众号推文生成与多风格交互式 HTML 排版导出 | `python scripts/pipeline/convert/md_to_wechat_html.py <article.md>` |
 
 ### 临床数据自动化 Skills（vendored 能力层）
 
