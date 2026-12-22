@@ -158,6 +158,7 @@ reports/
 !reports/
 !reports/.gitkeep
 reports/**/*.md
+reports/*_report.*
 reports/**/*.py
 reports/**/*.json
 reports/**/*.xlsx

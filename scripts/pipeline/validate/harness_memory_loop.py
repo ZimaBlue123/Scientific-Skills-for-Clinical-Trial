@@ -655,7 +655,8 @@ class HarnessMemoryLoop:
             target["gate_notes"] = ["已进入暂存观察区，等待同类反馈复现或显式确认后晋升"]
 
         self.save_queue(data)
-        self.compile_habits(items)
+        if target.get("status") == "promoted" or not self.habits_path.is_file():
+            self.compile_habits(items)
         return target
 
     def _evaluate_and_promote(
@@ -706,7 +707,8 @@ class HarnessMemoryLoop:
             processed.append(it)
 
         self.save_queue(data)
-        self.compile_habits(items)
+        if any(it.get("status") == "promoted" for it in processed) or not self.habits_path.is_file():
+            self.compile_habits(items)
         return processed
 
     def check_all(self, *, run_repo_tests: bool = False) -> tuple[bool, list[str]]:

@@ -443,6 +443,180 @@ def add_internal_hyperlink(
     return hyperlink
 
 
+def add_sdt_content_control(
+    paragraph,
+    tag: str,
+    alias: str,
+    text: str,
+    bold: bool = False,
+    font_size_pt: float | None = None,
+):
+    """Append an inline OOXML ``<w:sdt>`` content control with SimSun/Times New Roman styling."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    sdt = OxmlElement("w:sdt")
+    sdt_pr = OxmlElement("w:sdtPr")
+
+    w_alias = OxmlElement("w:alias")
+    w_alias.set(qn("w:val"), alias)
+    sdt_pr.append(w_alias)
+
+    w_tag = OxmlElement("w:tag")
+    w_tag.set(qn("w:val"), tag)
+    sdt_pr.append(w_tag)
+
+    sdt_pr.append(OxmlElement("w:text"))
+    sdt.append(sdt_pr)
+
+    sdt_content = OxmlElement("w:sdtContent")
+    new_run = OxmlElement("w:r")
+    r_pr = OxmlElement("w:rPr")
+
+    r_fonts = OxmlElement("w:rFonts")
+    r_fonts.set(qn("w:ascii"), _ASCII_FONT)
+    r_fonts.set(qn("w:hAnsi"), _ASCII_FONT)
+    r_fonts.set(qn("w:eastAsia"), _EAST_ASIA_FONT)
+    r_fonts.set(qn("w:cs"), _ASCII_FONT)
+    r_pr.append(r_fonts)
+
+    clr = OxmlElement("w:color")
+    clr.set(qn("w:val"), "000000")
+    r_pr.append(clr)
+
+    if bold:
+        r_pr.append(OxmlElement("w:b"))
+
+    if font_size_pt is not None:
+        half_pts = str(int(round(font_size_pt * 2)))
+        sz = OxmlElement("w:sz")
+        sz.set(qn("w:val"), half_pts)
+        sz_cs = OxmlElement("w:szCs")
+        sz_cs.set(qn("w:val"), half_pts)
+        r_pr.append(sz)
+        r_pr.append(sz_cs)
+
+    new_run.append(r_pr)
+    t = OxmlElement("w:t")
+    t.set(qn("xml:space"), "preserve")
+    t.text = text
+    new_run.append(t)
+
+    sdt_content.append(new_run)
+    sdt.append(sdt_content)
+    paragraph._p.append(sdt)
+    return sdt
+
+
+def enable_auto_update_fields(doc) -> None:
+    """Ensure Word refreshes TOC/PAGE fields on open by setting ``w:updateFields``."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    settings_el = doc.settings.element
+    existing = settings_el.find(qn("w:updateFields"))
+    if existing is None:
+        existing = OxmlElement("w:updateFields")
+        settings_el.append(existing)
+    existing.set(qn("w:val"), "true")
+
+
+def add_complex_field(
+    paragraph,
+    instr: str,
+    placeholder: str = "",
+    font_size_pt: float | None = None,
+    bold: bool = False,
+):
+    """Append a 3-part OOXML complex field (begin / instrText / separate / placeholder / end)."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    def _make_rpr() -> OxmlElement:
+        r_pr = OxmlElement("w:rPr")
+        r_fonts = OxmlElement("w:rFonts")
+        r_fonts.set(qn("w:ascii"), _ASCII_FONT)
+        r_fonts.set(qn("w:hAnsi"), _ASCII_FONT)
+        r_fonts.set(qn("w:eastAsia"), _EAST_ASIA_FONT)
+        r_fonts.set(qn("w:cs"), _ASCII_FONT)
+        r_pr.append(r_fonts)
+
+        clr = OxmlElement("w:color")
+        clr.set(qn("w:val"), "000000")
+        r_pr.append(clr)
+
+        if bold:
+            r_pr.append(OxmlElement("w:b"))
+
+        if font_size_pt is not None:
+            half_pts = str(int(round(font_size_pt * 2)))
+            sz = OxmlElement("w:sz")
+            sz.set(qn("w:val"), half_pts)
+            sz_cs = OxmlElement("w:szCs")
+            sz_cs.set(qn("w:val"), half_pts)
+            r_pr.append(sz)
+            r_pr.append(sz_cs)
+        return r_pr
+
+    for ftype in ("begin", "separate", "end"):
+        if ftype == "separate":
+            r_instr = OxmlElement("w:r")
+            r_instr.append(_make_rpr())
+            instr_el = OxmlElement("w:instrText")
+            instr_el.set(qn("xml:space"), "preserve")
+            instr_el.text = instr
+            r_instr.append(instr_el)
+            paragraph._p.append(r_instr)
+
+        if ftype == "end" and placeholder:
+            r_val = OxmlElement("w:r")
+            r_val.append(_make_rpr())
+            t_el = OxmlElement("w:t")
+            t_el.set(qn("xml:space"), "preserve")
+            t_el.text = placeholder
+            r_val.append(t_el)
+            paragraph._p.append(r_val)
+
+        r_fc = OxmlElement("w:r")
+        r_fc.append(_make_rpr())
+        fc = OxmlElement("w:fldChar")
+        fc.set(qn("w:fldCharType"), ftype)
+        if ftype == "begin":
+            fc.set(qn("w:dirty"), "true")
+        r_fc.append(fc)
+        paragraph._p.append(r_fc)
+
+
+def add_toc_field(
+    doc,
+    levels: str = "1-3",
+    heading_text: str | None = "目录",
+    font_size_pt: float = 12.0,
+) -> None:
+    """Insert an OOXML Table of Contents field without polluting Heading 1-3 outline."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Pt, RGBColor
+
+    if heading_text:
+        hp = doc.add_paragraph()
+        hp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        hp.paragraph_format.space_before = Pt(6)
+        hp.paragraph_format.space_after = Pt(12)
+        hrun = hp.add_run(heading_text)
+        hrun.bold = True
+        hrun.font.size = Pt(14)
+        hrun.font.color.rgb = RGBColor(0, 0, 0)
+
+    toc_p = doc.add_paragraph()
+    add_complex_field(
+        toc_p,
+        instr=f' TOC \\o "{levels}" \\h \\z \\u ',
+        placeholder="（请在 Word 中右键“更新域”或使用 --refresh-toc-com 生成页码）",
+        font_size_pt=font_size_pt,
+    )
+    enable_auto_update_fields(doc)
+
+
 __all__ = [
     "create_clinical_docx",
     "apply_cn_en_fonts",
@@ -457,4 +631,8 @@ __all__ = [
     "format_structured_comment_body",
     "add_bookmark",
     "add_internal_hyperlink",
+    "add_sdt_content_control",
+    "enable_auto_update_fields",
+    "add_complex_field",
+    "add_toc_field",
 ]

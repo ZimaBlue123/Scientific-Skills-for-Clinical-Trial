@@ -88,6 +88,35 @@ YELLOW_FILL_RGBS = {
     "feff00",
 }
 
+_M11_ANGLE_PLACEHOLDER_RE = re.compile(r"<([A-Za-z\u4e00-\u9fff#][^<>\n]{0,39})>")
+_M11_CURLY_PLACEHOLDER_RE = re.compile(r"\{[^{}\n]{1,60}\}")
+_M11_BRACKET_PLACEHOLDER_RE = re.compile(
+    r"\[(?:"
+    r"原始方案编号|修订范围|国家标识符|地区标识符|试验分期|修订的主要原因|修订的次要原因|"
+    r"是/否|人群类型|干预模式|人群诊断或状况|对照类型|年龄单位|干预分配方法|主方案指标|"
+    r"分层指标|药物/器械组合产品标识符|适应性试验设计指标|组数|试验盲法|盲法角色|"
+    r"目标值/最大值|随机分配至试验干预组/入组|试验干预的总计划持续时间单位|"
+    r"参与试验的总计划持续时间单位|非专有名称|INN|(?:输入|选择)[^\]\n]{1,30}"
+    r")\]"
+)
+_M11_SECTION0_RE = re.compile(
+    r"^0(?:\.\d+)?\s*(?:前言|模板修订历史|模板预期用途|模板惯例和一般说明|本模板中使用的缩略语)"
+)
+
+
+def _is_grey_shading(hex_val: str | None) -> bool:
+    """Return True if ``hex_val`` is an equal-channel greyscale fill typical of template prompts."""
+    if not hex_val:
+        return False
+    cleaned = hex_val.strip().lstrip("#").upper()
+    if len(cleaned) != 6:
+        return False
+    try:
+        r, g, b = int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16)
+    except ValueError:
+        return False
+    return r == g == b and 0x80 <= r <= 0xF5
+
 
 def _is_colour_close(hex_val: str, target_set: set[str]) -> bool:
     if not hex_val:
@@ -202,16 +231,34 @@ def _get_run_shading_fill(run) -> str | None:
     return None
 
 
-def _check_runs_in_paragraphs(paragraphs, loc_prefix, result):
+def _check_m11_paragraph(para_text: str, loc: str, result: FileResult) -> None:
+    """Check a single paragraph for unresolved ICH M11 template markers."""
+    stripped = para_text.strip()
+    if not stripped:
+        return
+    if _M11_SECTION0_RE.match(stripped):
+        result.issues.append(Issue("m11_section0_residual", loc, stripped[:60]))
+    for m in _M11_ANGLE_PLACEHOLDER_RE.finditer(stripped):
+        result.issues.append(Issue("m11_angle_placeholder", loc, m.group(0)[:60]))
+    for m in _M11_CURLY_PLACEHOLDER_RE.finditer(stripped):
+        result.issues.append(Issue("m11_curly_placeholder", loc, m.group(0)[:60]))
+    for m in _M11_BRACKET_PLACEHOLDER_RE.finditer(stripped):
+        result.issues.append(Issue("m11_bracket_placeholder", loc, m.group(0)[:60]))
+
+
+def _check_runs_in_paragraphs(paragraphs, loc_prefix, result, m11: bool = False):
     """Shared logic for checking runs in a list of paragraphs."""
     for p_idx, para in enumerate(paragraphs, start=1):
+        loc = f"{loc_prefix} Paragraph {p_idx}" if loc_prefix else f"Paragraph {p_idx}"
+        if m11:
+            _check_m11_paragraph(para.text, loc, result)
+
         for run in para.runs:
             text_snippet = run.text.strip()
             if not text_snippet:
                 continue
 
             snippet = text_snippet[:60]
-            loc = f"{loc_prefix} Paragraph {p_idx}" if loc_prefix else f"Paragraph {p_idx}"
 
             colour = _get_run_colour(run)
             if colour and _is_colour_close(colour, RED_RGBS):
@@ -231,9 +278,11 @@ def _check_runs_in_paragraphs(paragraphs, loc_prefix, result):
             shd_fill = _get_run_shading_fill(run)
             if shd_fill and _is_colour_close(shd_fill, YELLOW_FILL_RGBS):
                 result.issues.append(Issue("yellow_highlight_shading", loc, snippet))
+            elif m11 and shd_fill and _is_grey_shading(shd_fill):
+                result.issues.append(Issue("m11_grey_shading", loc, snippet))
 
 
-def check_docx(filepath: Path) -> FileResult:
+def check_docx(filepath: Path, m11: bool = False) -> FileResult:
     result = FileResult(
         filepath=str(filepath),
         filename=filepath.name,
@@ -248,14 +297,14 @@ def check_docx(filepath: Path) -> FileResult:
         return result
 
     # 1. Check body paragraphs
-    _check_runs_in_paragraphs(doc.paragraphs, "", result)
+    _check_runs_in_paragraphs(doc.paragraphs, "", result, m11=m11)
 
     # 2. Check tables
     for t_idx, table in enumerate(doc.tables, start=1):
         for r_idx, row in enumerate(table.rows, start=1):
             for c_idx, cell in enumerate(row.cells, start=1):
                 loc_prefix = f"Table {t_idx} Row {r_idx} Cell {c_idx}"
-                _check_runs_in_paragraphs(cell.paragraphs, loc_prefix, result)
+                _check_runs_in_paragraphs(cell.paragraphs, loc_prefix, result, m11=m11)
 
     # 3. Check headers and footers
     for section in doc.sections:
@@ -264,7 +313,7 @@ def check_docx(filepath: Path) -> FileResult:
             ("Footer", section.footer),
         ]:
             if hf and hf.is_linked_to_previous is False:
-                _check_runs_in_paragraphs(hf.paragraphs, hf_name, result)
+                _check_runs_in_paragraphs(hf.paragraphs, hf_name, result, m11=m11)
 
     # 4. Check comments
     import zipfile
@@ -295,6 +344,11 @@ def main(argv=None):
     )
     parser.add_argument("target", help="File or folder to check")
     parser.add_argument("--json", action="store_true", help="Output as JSON")
+    parser.add_argument(
+        "--m11",
+        action="store_true",
+        help="Enable ICH M11 protocol finalization checks (placeholders, grey shading, Section 0).",
+    )
     args = parser.parse_args(argv)
 
     target = Path(args.target)
@@ -318,7 +372,7 @@ def main(argv=None):
     results: list[FileResult] = []
     for f in files:
         print(f"Checking: {f.name} ...", file=sys.stderr)
-        results.append(check_docx(f))
+        results.append(check_docx(f, m11=args.m11))
 
     if args.json:
         print(json.dumps([asdict(r) for r in results], ensure_ascii=False, indent=2))
