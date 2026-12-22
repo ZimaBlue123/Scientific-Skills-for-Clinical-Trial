@@ -49,3 +49,7 @@
 7. **删除末尾多余空白行并清理 `row_dimensions`**：若写入后 `ws.max_row > last_row`（例如剔除历史行后），
    必须调用 `ws.delete_rows(last_row + 1, ws.max_row - last_row)` 并清除 `r > last_row` 的
    `ws.row_dimensions[r]`，避免末尾空白行保留大小不一的旧行高。
+8. **研究终点关键指标局部红字富文本标注（`#FF0000`，免疫原性 + 安全性全覆盖）**：读取原库时启用 `rich_text=True` 提取并完整保留原表 `主要终点`/`次要终点` 中已有的红字（`FFFF0000`）片段；同时对**全表**（既有行与新增行）执行统一的免疫原性与安全性关键指标局部标红，并通过区间并集（merge overlapping spans）避免重复切分：
+   - **免疫原性**：抗体阳转率、阳性率、保护率、`GMC`/`GMT`/`GMI`、保护阈值比例（如 `≥1.0 IU/mL`、`≥0.1 IU/mL`）等。
+   - **安全性**：不良事件/不良反应发生率（含征集性/非征集性、总不良事件、局部和全身不良反应、3 级及以上不良反应）、`SAE`/严重不良事件、`AESI`/特别关注的不良事件、实验室安全性指标异常（血常规/血生化/尿常规等）。
+   **写入方式**：优先通过 Microsoft Excel COM 的 `cell.GetCharacters(start, length).Font.Color = 255` 原生写入局部红字（生成标准 `sharedStrings.xml`），避免 `openpyxl` `CellRichText`（`inlineStr`）在多段富文本/换行场景下触发 Excel `Workbooks.Open` 失败；交付前须通过 `xlsx_integrity_validator.py --recalc-com` 核验 Excel 可正常打开且零公式错误。

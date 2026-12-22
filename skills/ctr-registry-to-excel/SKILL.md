@@ -3,7 +3,7 @@ name: ctr-registry-to-excel
 description: 把 CTR 临床试验登记平台导出的 Word（.doc）关键信息，按语义对号入座录入到既有的临床试验 Excel 数据库。当用户要求「把 CTR/登记 Word 里的信息录入/更新到 Excel」「补齐/核对登记号」「按登记号倒序整理临床数据库」时使用。覆盖全流程：Word COM 提取 .doc 文本 → 字段解析（药物名去曾用名、试验设计三段拼接、试验药/对照药扒分组、终点序号+评价时间、暂未填写留空）→ 按登记号命中则补全/覆盖、未命中则新增 → 全表格式统一 → 按登记号倒序 → 逐列 diff。内含九个会静默毁掉交付物的坑：PowerShell 的 New-Object -ComObject 被安全策略拦截、按行号删行误删他行、新增行漏写主键导致排序崩溃、补日期落成序列号、None 语义不清该清空却跳过、内容变长沿用旧行高被截断、重排后 auto_filter 未更新、无源文档凭空统一格式造成造假、present_files 预览导致文件被独占锁。用户说「Excel 打不开 / 日期变成一串数字 / 行数不对 / 某行不见了」时必须优先加载本技能。
 license: Unknown
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
   skill-author: "K-Dense Inc."
 ---
 
@@ -117,6 +117,10 @@ python skills/ctr-registry-to-excel/scripts/extract_ctr_doc_text.py <doc目录> 
    用户本地打开会报「文件正在使用 / 被'另一用户'锁定」。验证完就放手。
 10. **删行后末尾空白行残留畸形行高**：剔除/重排后必须删除 `last_row` 之后的空白行并清理 `ws.row_dimensions[r]`（`r > last_row`），否则 Excel 末尾会出现高矮不一的空白行。
 11. **终点条目序号混用**：不同年代文档或手工表常混用 `1、`、`1. `、`1.`，`sync_ctr_registry_to_excel.py` 已在写入时统一为紧贴内容的英文句点 `1.`（仅匹配序号边界，不触碰 `0.5`/`1.0` 等小数）。
+12. **读取原表丢掉终点红字富文本高亮**：`openpyxl.load_workbook(..., data_only=True)`（未开 `rich_text=True`）会把单元格内局部红字（如关键安全性/免疫原性指标）压平为纯黑文本。读取原表与回写时须开启 `rich_text=True`，保留既有红字标注，并对**全表**（既有行与新增行）的**免疫原性与安全性关键终点指标**统一用 `CellRichText` + `InlineFont(color="FFFF0000")` 局部标红（区间并集合并，避免重叠切碎），涵盖：
+    - 免疫原性：`阳转率`、`阳性率`、`保护率`、`GMC`/`GMT`/`GMI`、保护阈值比例（如 `≥1.0 IU/mL`、`≥0.1 IU/mL`）等
+    - 安全性：`不良事件发生率`/`不良事件发生情况`、`不良反应发生率`、`征集性/非征集性不良事件`、`局部和全身不良反应`、`3级及以上不良反应`、`SAE`（严重不良事件）、`AESI`（特别关注的不良事件）、关键实验室指标异常（血常规、血生化、尿常规等）
+    **写入方式注意**：`openpyxl` 的 `CellRichText`（`inlineStr`）在单格 run 数较多（如 >10 段）或含换行未加 `xml:space="preserve"` 时，会导致 Microsoft Excel 常规打开报错（`类 Workbooks 的 Open 方法无效`，仅修复模式可开）。**优先使用 Excel COM `cell.GetCharacters(start, length).Font.Color = 255` 原生局部标红**，并在保存前运行 `xlsx_integrity_validator.py --recalc-com` 实测 Excel 可正常打开。
 
 ## 交付前验证清单
 
@@ -125,6 +129,7 @@ python skills/ctr-registry-to-excel/scripts/extract_ctr_doc_text.py <doc目录> 
 - [ ] 登记号：无空、无重复、倒序
 - [ ] 日期列全部是日期型，无占位符残留
 - [ ] 样本量列全部是整数
+- [ ] `主要终点`/`次要终点` 已保留原表红字富文本高亮，并对全表（含既有行与新增行）的免疫原性与安全性关键指标统一局部标红（`#FF0000`）
 - [ ] `verify_ctr_excel.py` exit 0
 - [ ] 回归跑一次，与首次输出逐格一致
 - [ ] 逐列 diff 已给用户，状态标注齐全

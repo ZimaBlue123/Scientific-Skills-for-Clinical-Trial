@@ -50,6 +50,7 @@ scripts/
 | `convert/md_to_wechat_html.py` | Markdown 推文转微信公众号多主题交互式 HTML（含纯文本标题分离与配图占位） | stdlib |
 | `convert/pdf_ectd_converter.py` | eCTD 合规装甲与 PDF 字典键/XSS 深度清理 | PyMuPDF, pandas, openpyxl |
 | `export/docx_builder.py` | 程序化生成 Word 文档、A4 2.5 cm 页面配置 (`configure_a4_section`)、中英文字体规范化、OOXML 批注无损清除与条目化排版 (`strip_docx_comments`, `format_structured_comment_body`)、保格式段落/单元格文本替换 (`set_para_text_preserving_rpr`, `set_cell_single_text`)、表格窗口自适应与跨页表头/断行控制 (`configure_table_autofit_window`, `enable_table_header_repeat`, `enable_table_row_cant_split`)、书签与正蓝内/外超链接 (`add_bookmark`, `add_hyperlink`, `add_internal_hyperlink`) | python-docx |
+| `export/m11_protocol_builder.py` | 基于 JSON/YAML 清单生成 ICH M11（2025-11 Step 4）临床试验方案 `.docx` 与 USDM 对齐 JSON | python-docx, PyYAML |
 | `export/pptx_builder.py` | 程序化生成 PPT 文档与高亮批量移除 (`strip_pptx_highlights`) | python-pptx |
 | `export/update_docx_toc_fields.py` | 通过 Word COM 自动更新 `.docx` 目录域与页码 | pywin32 |
 | `review/audit_protocol_crossrefs.py` | 核查方案 `.docx` 内部章节号与图表交叉引用 | python-docx |
@@ -58,6 +59,7 @@ scripts/
 | `review/scan_protocol_text_quality.py` | 扫描方案 Markdown 标点混用、笔误与排版质量缺陷 | stdlib |
 | `review/compare_docx_content.py` | 逐包、逐块、逐样式比对两份 `.docx` 文档 | lxml |
 | `review/compare_pptx_package.py` | 校验修改前后 `.pptx` 内部构件完整性 | stdlib |
+| `literature/pdf_title_renamer.py` | 基于 PMID/DOI、研究摘要或完整标题与年份的学术 PDF 智能重命名（支持 `--export-plan` / `--apply-plan`） | PyMuPDF, Pillow, tqdm |
 | `validate/ast_validator.py` | Python AST 健壮性反模式检查 | stdlib |
 | `validate/docx_clean_validator.py` | 校验 `.docx` 清洁版合规性（红蓝字、高亮、批注；自动豁免超链接与 `REF`/`PAGEREF`/`NOTEREF` 交叉引用域） | python-docx, lxml |
 | `validate/xlsx_integrity_validator.py` | 校验 `.xlsx` 公式错误（`#REF!` 等）与失效数据验证（支持 `--recalc-com` 临时副本重算） | openpyxl |

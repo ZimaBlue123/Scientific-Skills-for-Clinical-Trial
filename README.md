@@ -92,7 +92,7 @@ cp -r ./skills/* ~/.cursor/skills/
 
 ```
 Scientific-Skills-for-Clinical_Trial/
-├── skills/                # 每个 skill 一个目录（核心内容，183 个）
+├── skills/                # 每个 skill 一个目录（核心内容，184 个）
 ├── docs/                  # 长文档（索引见下方"文档索引"）
 ├── scripts/               # 仓库级可执行脚本入口
 │   ├── SCRIPTS_INDEX.md   # 全局脚本能力与快速复用索引（自动生成）
@@ -151,7 +151,7 @@ python scripts/_tools/fix_unused_imports.py
 
 ## Skills 清单与使用方法
 
-本仓库包含 **183 个 skills**（已合并上游 scientific-skills 的非重复条目），分为以下几类：
+本仓库包含 **184 个 skills**（已合并上游 scientific-skills 的非重复条目），分为以下几类：
 
 ### 核心数据分析 Skills
 
@@ -194,6 +194,7 @@ python scripts/_tools/fix_unused_imports.py
 | `clinical-decision-support` | 队列分层/循证推荐（LaTeX/PDF） | `python skills/clinical-decision-support/scripts/create_cohort_tables.py` |
 | `treatment-plans` | 个体化治疗计划（LaTeX/PDF） | `python skills/treatment-plans/scripts/generate_template.py` |
 | `clinical-immunogenicity-noninferiority` | 疫苗免疫原性非劣效分析（GMC 比值/率差 + 95%CI → 多子表 Excel） | `python skills/clinical-immunogenicity-noninferiority/scripts/compute_noninferiority.py --self-check` |
+| `clinical-protocol-m11-docx` | ICH M11（2025-11 终版）临床试验方案 Word 生成与骨架/洁净度校验 | `python scripts/pipeline/export/m11_protocol_builder.py <manifest.json> --docx <out.docx>` |
 
 ### 工具类 Skills
 
@@ -453,6 +454,7 @@ print(result.text_content)
 | `scripts/pipeline/extract/extract_docx_tracked_text.py` | 零依赖提取含修订痕迹 (`w:ins`/`w:del`) 的 `.docx` 文本与表格 | ✅ 推荐 |
 | `scripts/pipeline/transform/immunogenicity_stats.py` | 疫苗临床 TFL 免疫原性统计、样本量/把握度及 GMC 非劣蒙特卡洛模拟 | ✅ 推荐 |
 | `scripts/pipeline/export/docx_builder.py` | DOCX 导出与中英文字体规范（Word/审核报告生成基础模块） | ✅ 推荐 |
+| `scripts/pipeline/export/m11_protocol_builder.py` | ICH M11（2025-11 终版）临床试验方案 `.docx` 与 USDM JSON 生成 | ✅ 推荐 |
 | `scripts/pipeline/export/update_docx_toc_fields.py` | 通过 Word COM 自动更新 `.docx` 目录域与页码 | ✅ 推荐 |
 | `scripts/pipeline/review/audit_protocol_crossrefs.py` | 核查临床方案 `.docx` 内部章节号与图表交叉引用 | ✅ 推荐 |
 | `scripts/pipeline/review/audit_ledger_and_findings.py` | 临床审核覆盖率台账与三态裁定（confirmed/needs_validation/rejected）Schema 校验 | ✅ 推荐 |
@@ -460,6 +462,7 @@ print(result.text_content)
 | `scripts/pipeline/validate/docx_clean_validator.py` | 校验 `.docx` 清洁版合规性（红蓝字、高亮、批注） | ✅ 推荐 |
 | `scripts/pipeline/validate/pptx_overflow_checker.py` | 通过 PowerPoint COM 实测 PPTX 表格单元格文字溢出与底边越界 | ✅ 推荐 |
 | `scripts/pipeline/validate/pptx_slop_detector.py` | PPTX 防“AI 模板味”确定性视觉与版式门控扫描（Floor/Reflex/Finish） | ✅ 推荐 |
+| `scripts/pipeline/literature/pdf_title_renamer.py` | 基于 PMID/DOI、研究摘要或完整标题与年份的学术 PDF 智能重命名 | ✅ 推荐 |
 | `scripts/pipeline/literature/pubmed_search_tool.py` | PubMed 文献检索 CLI | ✅ 推荐 |
 | `scripts/_tools/generate_scripts_index.py` | 生成脚本复用索引与 `--search` 关键词检索 | ✅ 推荐 |
 | `scripts/_tools/project_self_check.py` | 项目自检 | ✅ 推荐 |

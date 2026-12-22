@@ -111,7 +111,7 @@ For maintenance conventions and details, see `docs/repo_layout.md`.
 
 ## Skills List and Usage
 
-This repository currently includes **183 skills**, grouped as follows.
+This repository currently includes **184 skills**, grouped as follows.
 
 ### Core Data Analysis Skills
 
@@ -154,6 +154,7 @@ This repository currently includes **183 skills**, grouped as follows.
 | `clinical-decision-support` | biomarker-stratified evidence recommendations | `python skills/clinical-decision-support/scripts/create_cohort_tables.py` |
 | `treatment-plans` | individualized treatment plan generation | `python skills/treatment-plans/scripts/generate_template.py` |
 | `clinical-immunogenicity-noninferiority` | vaccine immunogenicity non-inferiority/bridging analysis (GMC ratio & rate difference with 95%CI -> multi-sheet Excel) | `python skills/clinical-immunogenicity-noninferiority/scripts/compute_noninferiority.py --self-check` |
+| `clinical-protocol-m11-docx` | ICH M11 (2025-11 Step 4) clinical trial protocol `.docx` generation & skeleton/cleanliness validation | `python scripts/pipeline/export/m11_protocol_builder.py <manifest.json> --docx <out.docx>` |
 
 ### Utility Skills
 

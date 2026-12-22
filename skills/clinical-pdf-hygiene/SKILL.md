@@ -2,12 +2,12 @@
 name: clinical-pdf-hygiene
 description: Clean and organize PDF libraries - strip JavaScript and malicious links, rename papers by extracted title and year, detect duplicate PDFs across folders, and scan for PDF threats. Use when the user asks for "PDF 重命名 / 文献 按标题 命名 / PDF 去重 / 重复 PDF / PDF XSS / PDF 安全 扫描 / 恶意链接 清理".
 license: MIT
-compatibility: Requires Python 3.10+ with pymupdf (1.27.0+ recommended) and pypdf (6.0+); pytesseract is optional for the module 17 OCR fallback.
+compatibility: "Requires Python 3.10+ with pymupdf (1.27.0+ recommended) and pypdf (6.0+); pytesseract is optional for OCR fallback."
 allowed-tools: Read Write Edit Bash
 metadata:
-  version: "1.0"
+  version: "1.1.0"
   skill-author: "Scientific Skills for Clinical Trial Contributors"
-  last-reviewed: "2026-09-18"
+  last-reviewed: "2026-12-22"
 ---
 # PDF 整理与安全
 
@@ -15,20 +15,26 @@ metadata:
 
 ## 一、标题驱动重命名
 
-脚本：`scripts/clinical-automation/17_PDF_Title_Renamer/pdf_sanitizer.py`
+主脚本：`scripts/pipeline/literature/pdf_title_renamer.py`（注：上游只读库 `scripts/clinical-automation/17_PDF_Title_Renamer/pdf_sanitizer.py` 保持原样不修改）。
 
-从 PDF 首页提取**正文标题**与**年份**，生成 `标题-年份.pdf`。
+从 PDF 首页提取**标识符（PMID 优先，DOI 兜底）**、**正文标题**、**首屏缩写与关键研究信息**及**年份**，默认采用 `compact` 三段式短文件名模式生成 `<PMID或DOI>_<精简研究基础信息>-<年份>.pdf`（无标识符时为 `<精简研究基础信息>-<年份>.pdf`）。
 
 ```bash
-cd scripts/clinical-automation/17_PDF_Title_Renamer
-python pdf_sanitizer.py
+python scripts/pipeline/literature/pdf_title_renamer.py -i <input_dir> -o <output_dir>
+# 如需恢复旧版完整标题命名：
+python scripts/pipeline/literature/pdf_title_renamer.py -i <input_dir> -o <output_dir> --name-mode full
 ```
 
-参数：`--input`、`--output`、`--no-recursive`、`--no-keep-structure`、`--overwrite`
+**AI 协同三步重命名工作流**（`--export-plan` / `--apply-plan`）：
+1. **生成草案**：`python scripts/pipeline/literature/pdf_title_renamer.py -i <input_dir> -o <output_dir> --export-plan rename_plan.json`
+2. **语义精炼**：读取 `rename_plan.json` 中的 `raw_title`、`abbreviations`、`abstract_snippet`、`identifier`（PMID 优先、DOI 兜底）及 `year`，提炼为 `{identifier}_{精简研究基础信息}-{year}`（保留分期、干预药物及**全部关键适应症/终点**，英文文献提炼英文短标题、中文文献保留中文短标题，末尾固定拼接 `-{year}` 或 `-XXXX`），覆写回 `proposed_name`。
+3. **执行重命名**：`python scripts/pipeline/literature/pdf_title_renamer.py --apply-plan rename_plan.json`
 
-提取链路：视觉字号层级 → 学术首屏多行合并 → 元数据/首行 → OCR 后备。
+常用参数：`--input`、`--output`、`--no-recursive`、`--no-keep-structure`、`--overwrite`、`--name-mode {compact,full}`（默认 `compact`）、`--compact-max-words`（默认 `12`）、`--compact-max-chars`（默认 `96`）、`--max-words`（`full` 模式默认 `40`）、`--max-chars`（默认 `200`）、`--export-plan`、`--apply-plan`
+
+提取链路：标识符提取（PMID / DOI）+ 首屏缩写学习（如 `RZV` / `HZO` / `AMI`）→ 视觉字号层级 → 学术首屏多行合并 → 元数据/首行 → OCR 后备。
 噪声过滤已覆盖期刊页眉（PLOS / Elsevier）、`RESEARCH ARTICLE`、`ARTICLE IN PRESS`、
-`Please cite this article…`、卷期页眉、纯作者姓行等。
+`Please cite this article…`、卷期页眉、出版商角色元数据、纯作者姓行等。
 
 > ⚠️ **执行后 `input/` 中的 PDF 会被剪切到 `output/`，请先备份。**
 
